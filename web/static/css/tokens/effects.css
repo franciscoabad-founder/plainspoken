@@ -1,0 +1,17 @@
+:root{
+/* Flat, honest surfaces: borders do most of the work, shadows are rare and small. */
+--radius-sm:4px;
+--radius-md:8px;
+--radius-lg:12px;
+--radius-pill:999px;
+
+--shadow-none:none;
+--shadow-sm:0 1px 2px rgba(27,23,18,0.06);
+--shadow-modal:0 12px 32px rgba(27,23,18,0.16);
+
+--ease-standard:cubic-bezier(0.4,0,0.2,1);
+--duration-fast:120ms;
+--duration-base:180ms;
+
+--focus-ring:0 0 0 2px var(--paper),0 0 0 4px var(--accent);
+}

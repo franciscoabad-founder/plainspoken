@@ -1,0 +1,7 @@
+# Dependencias para correr los tests (local y CI).
+# Los tests importan los modulos reales (app.dictation, app.whisper_service,
+# app.recorder), asi que necesitan el runtime completo aunque mockeen el
+# hardware.
+-r requirements.txt
+
+pytest>=8.0.0

@@ -1,0 +1,60 @@
+:root{
+/* ---- base palette: near-white canvas, white cards ----
+   Reemplaza la paleta crema/cobre anterior. Decision del usuario el
+   2026-09-07: ir al look de Wispr Flow (lienzo casi blanco, tarjetas blancas,
+   un unico acento verde azulado reservado para datos y acciones primarias). */
+--paper:#F7F7F5;
+--paper-raised:#FFFFFF;
+--paper-sunken:#EFEFEC;
+--ink-1:#191A19;
+--ink-2:#55574F;
+--ink-3:#7E8078;
+--ink-4:#A8AAA2;
+--border:#E6E6E1;
+--border-strong:#D2D2CB;
+
+/* ---- brand accent: deep teal ----
+   Se usa con moderacion: marcas de datos, badges de estado y el boton
+   primario. Los numerales grandes NO van en acento, van en --ink-1: el
+   acento sobre fondo claro baja el contraste y apaga la cifra. */
+--accent:#0F5F56;
+--accent-hover:#0C4E46;
+--accent-active:#083B35;
+--accent-soft:#DCEEEB;
+--accent-soft-strong:#B4DBD4;
+--accent-ink:#08403A;
+
+/* ---- semantic status ---- */
+--success:#0F5F56;
+--success-soft:#DCEEEB;
+--warning:#8A6212;
+--warning-soft:#F6EACB;
+--danger:#A3342A;
+--danger-soft:#F7DED9;
+
+/* ---- recording / live state ---- */
+--rec:#C0392B;
+--rec-soft:#F7DED9;
+
+/* ---- data viz ----
+   Rampa secuencial del acento para el mapa de calor de rachas y las barras.
+   De menos a mas intensidad. */
+--data-0:#EDEDE9;
+--data-1:#C7E3DE;
+--data-2:#8FC7BE;
+--data-3:#4E9C90;
+--data-4:#0F5F56;
+
+/* ---- surfaces / text aliases ---- */
+--surface-app:var(--paper);
+--surface-card:var(--paper-raised);
+--surface-sunken:var(--paper-sunken);
+--surface-overlay:rgba(25,26,25,0.45);
+
+--text-primary:var(--ink-1);
+--text-secondary:var(--ink-2);
+--text-tertiary:var(--ink-3);
+--text-on-accent:#FFFFFF;
+--text-link:var(--accent);
+--text-link-hover:var(--accent-hover);
+}

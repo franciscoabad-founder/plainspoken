@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plainspoken</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/plainspoken.css">
+    <style>
+        /* Las animaciones (.ds-fade-in / .ds-rec-pulse) viven en tokens/base.css.
+           Antes estaban duplicadas aca como .ds-fade-in / .ds-rec-pulse. */
+        .markdown-body h2 { font-size: 1rem; font-weight: 700; margin: 1.2rem 0 0.4rem; color: var(--ink-1); }
+        .markdown-body h3 { font-size: 0.9rem; font-weight: 600; margin: 0.9rem 0 0.3rem; color: var(--ink-2); }
+        .markdown-body ul { list-style: disc; padding-left: 1.5rem; margin: 0.4rem 0; }
+        .markdown-body li { margin: 0.2rem 0; color: var(--ink-2); line-height: 1.65; }
+        .markdown-body p { margin: 0.4rem 0; color: var(--ink-2); line-height: 1.65; }
+        .markdown-body strong { color: var(--ink-1); font-weight: 600; }
+    </style>
+</head>
+<body class="h-full">
+    <div class="flex h-full">
+
+        <!-- Sidebar -->
+        <nav class="w-52 bg-[var(--surface-card)] border-r border-[var(--border)] flex flex-col shrink-0">
+            <div class="px-4 py-5 border-b border-[var(--border)] flex items-center gap-2">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color:var(--accent)">
+                    <rect x="1" y="6" width="2" height="4" rx="1" fill="currentColor"/>
+                    <rect x="5" y="3" width="2" height="10" rx="1" fill="currentColor"/>
+                    <rect x="9" y="5" width="2" height="6" rx="1" fill="currentColor"/>
+                    <rect x="13" y="2" width="2" height="12" rx="1" fill="currentColor"/>
+                </svg>
+                <h1 class="text-lg" style="font-family:var(--font-serif-display); color:var(--text-primary)">Plainspoken</h1>
+            </div>
+            <div class="flex-1 py-3 px-2 space-y-0.5">
+                <button onclick="showSection('home')" id="nav-home"
+                    class="nav-btn ps-nav-item">
+                    <i class="fas fa-house w-4 text-center text-xs opacity-70"></i> Home
+                </button>
+                <button onclick="showSection('meetings')" id="nav-meetings"
+                    class="nav-btn ps-nav-item">
+                    <i class="fas fa-users w-4 text-center text-xs opacity-70"></i> Reuniones
+                </button>
+                <button onclick="showSection('notes')" id="nav-notes"
+                    class="nav-btn ps-nav-item">
+                    <i class="fas fa-sticky-note w-4 text-center text-xs opacity-70"></i> Notas
+                </button>
+                <button onclick="showSection('inbox')" id="nav-inbox"
+                    class="nav-btn ps-nav-item">
+                    <i class="fas fa-inbox w-4 text-center text-xs opacity-70"></i> Dictados
+                    <span id="inbox-count" class="ml-auto bg-[var(--accent-soft)] text-[var(--accent-ink)] text-xs px-1.5 py-0.5 rounded-[var(--radius-pill)] hidden">0</span>
+                </button>
+                <button onclick="showSection('vocab')" id="nav-vocab"
+                    class="nav-btn ps-nav-item">
+                    <i class="fas fa-book w-4 text-center text-xs opacity-70"></i> Vocabulario
+                </button>
+                <button onclick="showSection('prompts')" id="nav-prompts"
+                    class="nav-btn ps-nav-item">
+                    <i class="fas fa-file-alt w-4 text-center text-xs opacity-70"></i> Prompts
+                </button>
+            </div>
+            <div class="border-t border-[var(--border)] px-2 py-3">
+                <button onclick="showSection('settings')" id="nav-settings"
+                    class="nav-btn ps-nav-item">
+                    <i class="fas fa-cog w-4 text-center text-xs opacity-70"></i> Settings
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main content -->
+        <main class="flex-1 overflow-y-auto">
+
+            <!-- HOME -->
+            <section id="section-home" class="p-10 max-w-4xl mx-auto">
+                <h2 class="mb-8" style="font-family:var(--font-serif-display); font-size:var(--text-display-2); color:var(--text-primary)">Home</h2>
+
+                <!-- La cifra manda: numero primero en --ink-1, etiqueta debajo. -->
+                <div class="grid grid-cols-3 gap-5 mb-10">
+                    <div class="ps-stat">
+                        <p id="home-stat-words" class="ps-stat-value">0</p>
+                        <p class="ps-stat-label">Palabras dictadas esta semana</p>
+                    </div>
+                    <div class="ps-stat">
+                        <p id="home-stat-minutes" class="ps-stat-value">0</p>
+                        <p class="ps-stat-label">Minutos de reunion transcriptos</p>
+                    </div>
+                    <div class="ps-stat">
+                        <p id="home-stat-streak" class="ps-stat-value">0</p>
+                        <p class="ps-stat-label">Racha de dias</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-semibold text-[var(--text-primary)]">Actividad reciente</h3>
+                </div>
+                <div id="home-activity-empty" class="hidden">
+                    <div class="ps-empty">
+                        <i class="fas fa-microphone ps-empty-icon"></i>
+                        <p class="ps-empty-title">Todavia no hay actividad</p>
+                        <p class="text-xs">Dicta algo o graba una reunion para verla aca.</p>
+                    </div>
+                </div>
+                <div id="home-activity-list" class="divide-y divide-[var(--border)] border border-[var(--border)] rounded-[var(--radius-lg)] bg-[var(--surface-card)]"></div>
+            </section>
+
+            <!-- REUNIONES -->
+            <section id="section-meetings" class="hidden min-h-full">
+                <!-- List view -->
+                <div id="meetings-list-view" class="p-10 max-w-3xl mx-auto">
+                    <div class="flex items-center justify-between mb-8">
+                        <h2 class="text-2xl font-semibold text-[var(--text-primary)]">Reuniones</h2>
+                        <div class="flex gap-2">
+                            <label class="ps-btn ps-btn-secondary cursor-pointer">
+                                <i class="fas fa-upload"></i> Subir audio
+                                <input type="file" accept="audio/*" class="hidden" onchange="uploadMeeting(this)">
+                            </label>
+                            <button onclick="toggleRecording()" id="rec-btn" class="ps-btn ps-btn-primary">
+                                <i class="fas fa-circle text-xs"></i> Nueva reunion
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Recording banner -->
+                    <div id="recording-banner" class="hidden mb-6 bg-[var(--rec-soft)] border border-[var(--rec-soft)] rounded-[var(--radius-lg)] p-4 flex items-center justify-between ds-fade-in">
+                        <div class="flex items-center gap-3">
+                            <span id="rec-dot" class="w-2.5 h-2.5 bg-[var(--rec)] rounded-[var(--radius-pill)] ds-rec-pulse flex-shrink-0"></span>
+                            <span id="rec-status-label" class="font-medium text-[var(--rec)] text-sm">Grabando reunion...</span>
+                            <span id="rec-channels-label" class="text-[var(--rec)] text-xs"></span>
+                            <span id="rec-timer" class="text-[var(--rec)] font-mono text-sm">00:00</span>
+                            <span id="rec-captured" class="text-[var(--rec)] text-xs"></span>
+                            <span id="rec-channel-health" class="text-xs flex items-center gap-2"></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openMeetingWindow(recordingMeetingId)" class="ps-btn ps-btn-secondary">
+                                <i class="fas fa-pen-to-square"></i> Abrir notas
+                            </button>
+                            <button id="rec-pause-btn" onclick="togglePauseRecording()" class="ps-btn ps-btn-secondary">
+                                <i class="fas fa-pause"></i> Pausar
+                            </button>
+                            <button onclick="toggleRecording()" class="ps-btn ps-btn-danger">
+                                <i class="fas fa-stop"></i> Detener
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recording setup modal -->
+                    <div id="recording-setup-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+                        <div class="ps-card w-full max-w-sm" style="box-shadow:var(--shadow-modal)">
+                            <h3 class="text-lg font-semibold text-[var(--text-primary)] mb-4">Nueva reunion</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="ps-label">Canales a grabar</label>
+                                    <div class="space-y-2">
+                                        <div>
+                                            <label class="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+                                                <input type="checkbox" id="rec-use-mic" class="accent-[var(--accent)]" checked onchange="document.getElementById('rec-mic-select').disabled = !this.checked">
+                                                Yo (microfono)
+                                            </label>
+                                            <select id="rec-mic-select" class="ps-select mt-1 text-xs"></select>
+                                        </div>
+                                        <div>
+                                            <label class="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+                                                <input type="checkbox" id="rec-use-system" class="accent-[var(--accent)]" checked onchange="document.getElementById('rec-system-select').disabled = !this.checked">
+                                                Sistema (lo que suena en la PC)
+                                            </label>
+                                            <select id="rec-system-select" class="ps-select mt-1 text-xs"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="ps-label">Etiqueta - Yo</label>
+                                        <input type="text" id="rec-mic-label"
+                                            class="ps-input">
+                                    </div>
+                                    <div>
+                                        <label class="ps-label">Etiqueta - Sistema</label>
+                                        <input type="text" id="rec-system-label" placeholder="them"
+                                            class="ps-input">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="ps-label">Duracion maxima (horas, vacio = sin limite)</label>
+                                    <input type="number" id="rec-max-hours" min="0" step="0.25" placeholder="Sin limite"
+                                        class="ps-input">
+                                </div>
+                                <div>
+                                    <label class="ps-label">Plantilla de minuta</label>
+                                    <select id="rec-template" class="ps-select"></select>
+                                </div>
+                                <div class="flex items-center gap-2 pt-0.5">
+                                    <input type="checkbox" id="rec-open-window" class="accent-[var(--accent)]" checked>
+                                    <label for="rec-open-window" class="text-sm text-[var(--text-secondary)]">Abrir ventana de notas al iniciar</label>
+                                </div>
+                                <div>
+                                    <label class="ps-label">Propósito de la reunión (Opcional)</label>
+                                    <textarea id="rec-focus" rows="2" placeholder="Ej. 'Debate de arquitectura. Resume los acuerdos.'"
+                                        class="ps-textarea resize-none"></textarea>
+                                </div>
+                                <p id="rec-setup-error" class="hidden text-xs text-[var(--danger)]"></p>
+                            </div>
+                            <div class="flex justify-end gap-2 mt-6">
+                                <button onclick="closeRecordingSetup()" class="ps-btn ps-btn-ghost">Cancelar</button>
+                                <button onclick="confirmStartRecording()" class="ps-btn ps-btn-primary">Iniciar grabacion</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="meetings-list" class="space-y-0 divide-y divide-[var(--border)]"></div>
+                    <div id="meetings-empty" class="hidden">
+                        <div class="ps-empty">
+                            <i class="fas fa-users ps-empty-icon"></i>
+                            <p class="ps-empty-title">No hay reuniones todavia</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Detail view (inline, replaces list) -->
+                <div id="meeting-detail" class="hidden min-h-full">
+                    <div id="meeting-detail-content" class="p-10 max-w-3xl mx-auto"></div>
+                </div>
+            </section>
+
+            <!-- DICTADOS -->
+            <section id="section-inbox" class="hidden p-10">
+                <div class="max-w-3xl mx-auto">
+                    <!-- Stats inline -->
+                    <div class="flex items-center gap-8 mb-10">
+                        <div>
+                            <p class="ps-stat-value text-3xl" id="stat-dictations">0</p>
+                            <p class="ps-stat-label">Dictados</p>
+                        </div>
+                        <div class="w-px h-10 bg-[var(--border)]"></div>
+                        <div>
+                            <p class="ps-stat-value text-3xl" id="stat-words">0</p>
+                            <p class="ps-stat-label">Palabras</p>
+                        </div>
+                        <div class="w-px h-10 bg-[var(--border)]"></div>
+                        <div>
+                            <p class="ps-stat-value text-3xl" id="stat-minutes">0</p>
+                            <p class="ps-stat-label">Min. hablados</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mb-5">
+                        <h2 class="text-2xl font-semibold text-[var(--text-primary)]">Dictados</h2>
+                        <div class="relative">
+                            <input type="text" id="inbox-search" placeholder="Buscar..."
+                                class="ps-input pl-8 w-52"
+                                oninput="loadInbox()">
+                            <i class="fas fa-search absolute left-2.5 top-2.5 text-[var(--text-tertiary)] text-xs"></i>
+                        </div>
+                    </div>
+                    <div id="inbox-list" class="space-y-1.5"></div>
+                    <div id="inbox-empty" class="hidden">
+                        <div class="ps-empty">
+                            <i class="fas fa-inbox ps-empty-icon"></i>
+                            <p class="ps-empty-title">No hay dictados todavia</p>
+                            <p class="text-xs">Usa Ctrl+Alt para dictar.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- NOTAS -->
+            <section id="section-notes" class="hidden">
+                <div class="flex h-screen">
+                    <!-- Notes sidebar -->
+                    <div class="w-56 border-r border-[var(--border)] bg-[var(--surface-card)] flex flex-col flex-shrink-0">
+                        <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
+                            <span class="ps-stat-label mt-0">Notas</span>
+                            <button onclick="createNote()" class="text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] transition" title="Nueva nota">
+                                <i class="fas fa-plus text-xs"></i>
+                            </button>
+                        </div>
+                        <div id="notes-list" class="flex-1 overflow-y-auto p-2 space-y-0.5"></div>
+                    </div>
+                    <!-- Editor -->
+                    <div id="note-editor" class="hidden flex-1 flex flex-col overflow-y-auto">
+                        <div class="p-10 max-w-2xl w-full mx-auto flex flex-col flex-1">
+                            <input type="text" id="note-title" placeholder="Titulo..."
+                                class="bg-transparent text-[var(--text-primary)] text-xl font-semibold mb-4 pb-2 border-b border-[var(--border)] focus:outline-none focus:border-[var(--accent)] w-full"
+                                oninput="autoSaveNote()">
+                            <textarea id="note-content" placeholder="Escribe aqui... (Markdown)"
+                                class="flex-1 bg-transparent text-[var(--text-secondary)] text-sm resize-none focus:outline-none leading-relaxed font-mono"
+                                oninput="autoSaveNote()"></textarea>
+                        </div>
+                    </div>
+                    <div id="notes-empty" class="flex-1 flex items-center justify-center">
+                        <div class="ps-empty">
+                            <i class="fas fa-sticky-note ps-empty-icon"></i>
+                            <p class="ps-empty-title">Selecciona o crea una nota</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VOCABULARIO -->
+            <section id="section-vocab" class="hidden p-10">
+                <div class="max-w-3xl mx-auto">
+                    <div class="flex items-center justify-between mb-8">
+                        <h2 class="text-2xl font-semibold text-[var(--text-primary)]">Vocabulario</h2>
+                        <button onclick="showAddVocab()" class="ps-btn ps-btn-primary">
+                            <i class="fas fa-plus"></i> Agregar
+                        </button>
+                    </div>
+                    <div id="vocab-add-form" class="hidden mb-5 ps-card ds-fade-in">
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="ps-label">Whisper escucha (incorrecto)</label>
+                                <input type="text" id="vocab-wrong" class="ps-input" placeholder="chronic">
+                            </div>
+                            <div>
+                                <label class="ps-label">Debe ser (correcto)</label>
+                                <input type="text" id="vocab-correct" class="ps-input" placeholder="Plainspoken">
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button onclick="saveVocab()" class="ps-btn ps-btn-primary">Guardar</button>
+                            <button onclick="hideAddVocab()" class="ps-btn ps-btn-ghost">Cancelar</button>
+                        </div>
+                    </div>
+                    <div id="vocab-list" class="space-y-1"></div>
+                    <div id="vocab-empty" class="hidden">
+                        <div class="ps-empty">
+                            <i class="fas fa-book ps-empty-icon"></i>
+                            <p class="ps-empty-title">No hay entradas en el vocabulario</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PROMPTS -->
+            <section id="section-prompts" class="hidden p-10">
+                <div class="max-w-2xl mx-auto">
+                    <h2 class="text-2xl font-semibold text-[var(--text-primary)] mb-8">Prompts</h2>
+                    <div id="prompts-editor-standalone" class="space-y-5"></div>
+                    <button onclick="savePrompts()" class="ps-btn ps-btn-primary mt-6">
+                        <i class="fas fa-save"></i> Guardar prompts
+                    </button>
+                </div>
+            </section>
+
+            <!-- SETTINGS -->
+            <section id="section-settings" class="hidden p-10">
+                <div class="max-w-2xl mx-auto">
+                    <h2 class="text-2xl font-semibold text-[var(--text-primary)] mb-8">Settings</h2>
+                    <div class="space-y-4">
+                        <div id="system-health" class="ps-card">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="ps-stat-label mt-0">Estado del sistema</h3>
+                                <button onclick="resetDictation()" id="btn-reset-dictation"
+                                        class="ps-btn ps-btn-secondary">
+                                    Reiniciar dictado
+                                </button>
+                            </div>
+                            <div id="system-health-lines" class="space-y-2 text-sm text-[var(--text-secondary)]">
+                                <p class="text-xs text-[var(--text-tertiary)]">Cargando...</p>
+                            </div>
+                            <p id="reset-dictation-msg" class="hidden mt-3 text-xs"></p>
+                            <p class="mt-3 text-xs text-[var(--text-tertiary)]">
+                                Si Ctrl+Alt deja de responder, esto recrea el listener de teclado y recarga
+                                Whisper sin cerrar Plainspoken.
+                            </p>
+                        </div>
+                        <div class="ps-card">
+                            <h3 class="ps-stat-label mt-0 mb-4">Proveedores</h3>
+                            <p class="text-xs text-[var(--text-tertiary)] mb-4">
+                                Por default todo corre local (GPU + Ollama), sin salir de esta PC. Si no tenes
+                                GPU o preferis no correr un modelo local, podes usar una API en la nube en su
+                                lugar - el audio o el texto sale hacia el proveedor que elijas.
+                            </p>
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label class="ps-label">Transcripcion (STT)</label>
+                                    <select id="set-stt-provider" onchange="updateProviderCardsVisibility()" class="ps-select">
+                                        <option value="local">Local (faster-whisper)</option>
+                                        <option value="groq">Groq (nube)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="ps-label">LLM Reuniones (minutas, titulos)</label>
+                                    <select id="set-llm-provider" onchange="updateProviderCardsVisibility()" class="ps-select">
+                                        <option value="local">Local (Ollama)</option>
+                                        <option value="chatgpt">ChatGPT (tu plan)</option>
+                                        <option value="openrouter">OpenRouter (nube)</option>
+                                        <option value="groq">Groq (nube)</option>
+                                        <option value="anthropic">Anthropic (nube)</option>
+                                        <option value="openai">OpenAI (nube)</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-2">
+                                    <label class="ps-label">LLM Dictado (cleanup rapido)</label>
+                                    <select id="set-dictation-llm-provider" onchange="updateProviderCardsVisibility()" class="ps-select">
+                                        <option value="">Igual que Reuniones</option>
+                                        <option value="chatgpt">ChatGPT (tu plan)</option>
+                                        <option value="openrouter">OpenRouter (nube)</option>
+                                        <option value="groq">Groq (nube)</option>
+                                        <option value="anthropic">Anthropic (nube)</option>
+                                        <option value="openai">OpenAI (nube)</option>
+                                        <option value="local">Local (Ollama)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="provider-key-openrouter" class="hidden mb-3">
+                                <label class="ps-label">OpenRouter API key</label>
+                                <input type="password" id="set-openrouter-api-key" placeholder="sk-or-v1-..." class="ps-input">
+                            </div>
+                            <div id="provider-key-groq" class="hidden mb-3">
+                                <label class="ps-label">Groq API key</label>
+                                <input type="password" id="set-groq-api-key" placeholder="gsk_..." class="ps-input">
+                            </div>
+                            <div id="provider-key-anthropic" class="hidden mb-3">
+                                <label class="ps-label">Anthropic API key</label>
+                                <input type="password" id="set-anthropic-api-key" placeholder="sk-ant-..." class="ps-input">
+                            </div>
+                            <div id="provider-key-openai" class="hidden mb-3">
+                                <label class="ps-label">OpenAI API key</label>
+                                <input type="password" id="set-openai-api-key" placeholder="sk-..." class="ps-input">
+                            </div>
+                            <div id="provider-chatgpt" class="hidden mb-3 rounded-[var(--radius-md)] border border-[var(--border)] p-4">
+                                <div class="flex items-center justify-between gap-3 mb-2">
+                                    <label class="ps-label mb-0">ChatGPT (tu plan)</label>
+                                    <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener" class="text-xs text-[var(--accent)] underline">Administrar uso</a>
+                                </div>
+                                <p class="text-xs text-[var(--text-tertiary)] mb-3">
+                                    Usa tu plan de ChatGPT (Plus/Pro) para minutas y cleanup, sin API key. Es aparte de
+                                    cualquier cobro de Plainspoken: el uso se descuenta de tu plan o creditos de ChatGPT
+                                    y lo administras en la configuracion de ChatGPT. El texto sale de esta PC hacia OpenAI.
+                                </p>
+                                <p id="chatgpt-status" class="text-sm mb-3">Verificando...</p>
+                                <div class="flex flex-wrap gap-2 mb-3">
+                                    <button type="button" id="chatgpt-login-btn" onclick="chatgptLogin()" class="ps-btn ps-btn-primary">Continuar con ChatGPT</button>
+                                    <button type="button" id="chatgpt-logout-btn" onclick="chatgptLogout()" class="ps-btn ps-btn-secondary hidden">Desconectar</button>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="ps-label">Modelo</label>
+                                        <select id="set-chatgpt-model" class="ps-select">
+                                            <option value="">Automatico (el primero de tu plan)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="ps-label">Si ChatGPT falla, usar</label>
+                                        <select id="set-chatgpt-fallback" class="ps-select">
+                                            <option value="groq">Groq (si hay key)</option>
+                                            <option value="openrouter">OpenRouter (si hay key)</option>
+                                            <option value="anthropic">Anthropic (si hay key)</option>
+                                            <option value="openai">OpenAI (si hay key)</option>
+                                            <option value="local">Local (Ollama)</option>
+                                            <option value="none">Nada (mostrar el error)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="card-whisper-local" class="ps-card">
+                            <h3 class="ps-stat-label mt-0 mb-4">Whisper (Transcripcion local)</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="ps-label">Modelo</label>
+                                    <select id="set-whisper-model" class="ps-select"></select>
+                                </div>
+                                <div>
+                                    <label class="ps-label">Device</label>
+                                    <select id="set-whisper-device" class="ps-select">
+                                        <option value="auto">Auto</option>
+                                        <option value="cuda">CUDA (GPU)</option>
+                                        <option value="cpu">CPU</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="card-ollama-local" class="ps-card">
+                            <h3 class="ps-stat-label mt-0 mb-4">Ollama (LLM local)</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="ps-label">Modelo</label>
+                                    <select id="set-ollama-model" class="ps-select"></select>
+                                </div>
+                                <div>
+                                    <label class="ps-label">URL</label>
+                                    <input type="text" id="set-ollama-url" class="ps-input">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ps-card">
+                            <h3 class="ps-stat-label mt-0 mb-4">Dictado</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="ps-label">Hotkey PTT (mantener)</label>
+                                    <input type="text" id="set-hotkey" class="ps-input">
+                                </div>
+                                <div>
+                                    <label class="ps-label">Idioma</label>
+                                    <input type="text" id="set-language" class="ps-input">
+                                </div>
+                                <div>
+                                    <label class="ps-label">Manos libres (tap para iniciar/detener)</label>
+                                    <input type="text" id="set-hands-free-hotkey" class="ps-input">
+                                </div>
+                                <div>
+                                    <label class="ps-label">Nota al cerebro (mantener)</label>
+                                    <input type="text" id="set-brain-note-hotkey" class="ps-input">
+                                </div>
+                                <div>
+                                    <label class="ps-label">Modo privado (mantener, no se guarda)</label>
+                                    <input type="text" id="set-private-hotkey" class="ps-input">
+                                </div>
+                                <div class="col-span-2">
+                                    <label class="ps-label">Mic de respaldo del dictado</label>
+                                    <select id="backup-mic" class="ps-select">
+                                        <option value="">Automatico (default de Windows u otro mic libre)</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-2 flex items-center gap-3 pt-1">
+                                    <input type="checkbox" id="set-cleanup" class="accent-[var(--accent)]">
+                                    <label for="set-cleanup" class="text-sm text-[var(--text-secondary)]">Cleanup automatico en segundo plano (eliminar muletillas)</label>
+                                </div>
+                                <div class="col-span-2 flex items-center gap-3">
+                                    <input type="checkbox" id="set-cleanup-before-paste" class="accent-[var(--accent)]">
+                                    <label for="set-cleanup-before-paste" class="text-sm text-[var(--text-secondary)]">
+                                        <span class="font-medium text-[var(--text-primary)]">Modo Wispr Flow</span> (pulir con IA <em>antes</em> de pegar en la ventana activa)
+                                    </label>
+                                </div>
+                                <div class="col-span-2 flex items-center gap-3">
+                                    <input type="checkbox" id="set-voice-commands" class="accent-[var(--accent)]">
+                                    <label for="set-voice-commands" class="text-sm text-[var(--text-secondary)]">
+                                        Comandos de voz para vocabulario (ej: <em>"Plainspoken aprende: jolpraize se escribe Hult Prize"</em>)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ps-card">
+                            <h3 class="ps-stat-label mt-0 mb-4">Watcher de grabaciones</h3>
+                            <div>
+                                <label class="ps-label">Carpeta a monitorear</label>
+                                <input type="text" id="set-watch-folder" class="ps-input" placeholder="C:\Users\...\Recordings">
+                                <p class="text-xs text-[var(--text-tertiary)] mt-1.5" id="watch-folder-resolved"></p>
+                            </div>
+                        </div>
+                        <div class="ps-card">
+                            <h3 class="ps-stat-label mt-0 mb-4">Grabacion de reuniones</h3>
+                            <div>
+                                <label class="ps-label">Duracion maxima por defecto (horas, vacio = sin limite)</label>
+                                <input type="number" id="set-recording-max-hours" min="0" step="0.25" placeholder="Sin limite"
+                                    class="ps-input">
+                            </div>
+                        </div>
+                        <button onclick="saveSettings()" class="ps-btn ps-btn-primary">
+                            <i class="fas fa-save mr-1"></i> Guardar cambios
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="/static/js/format.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notas de la reunion - Plainspoken</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/plainspoken.css">
+    <style>
+        /* El fondo, la tipografia, el scrollbar y las animaciones
+           (.ds-fade-in / .ds-rec-pulse) vienen de tokens/base.css. Esta ventana
+           tenia todo eso duplicado y con la paleta vieja hardcodeada. */
+        .markdown-body h2 { font-size: 1rem; font-weight: 700; margin: 1.2rem 0 0.4rem; color: var(--ink-1); }
+        .markdown-body h3 { font-size: 0.9rem; font-weight: 600; margin: 0.9rem 0 0.3rem; color: var(--ink-2); }
+        .markdown-body ul { list-style: disc; padding-left: 1.5rem; margin: 0.4rem 0; }
+        .markdown-body li { margin: 0.2rem 0; color: var(--ink-2); line-height: 1.65; }
+        .markdown-body p { margin: 0.4rem 0; color: var(--ink-2); line-height: 1.65; }
+        .markdown-body strong { color: var(--ink-1); font-weight: 600; }
+        /* El panel de transcripcion se ancla abajo y el editor ocupa el resto. */
+        #transcript-panel { transition: height 0.18s ease; }
+    </style>
+</head>
+<body class="h-full text-[var(--text-primary)] overflow-hidden">
+<div class="h-full flex flex-col">
+
+    <!-- Barra superior: estado de la grabacion -->
+    <header class="flex-shrink-0 bg-[var(--surface-card)] border-b border-[var(--border)] px-5 py-2.5 flex items-center gap-3">
+        <span id="rec-dot" class="w-2.5 h-2.5 rounded-[var(--radius-pill)] bg-[var(--ink-4)] flex-shrink-0"></span>
+        <span id="rec-state" class="text-sm font-medium text-[var(--text-secondary)]">Conectando...</span>
+        <span id="rec-timer" class="text-sm font-mono text-[var(--text-tertiary)]">00:00</span>
+        <span id="rec-health" class="text-xs flex items-center gap-2"></span>
+        <div class="ml-auto flex items-center gap-2">
+            <span id="save-state" class="text-xs text-[var(--text-tertiary)]"></span>
+            <button id="btn-pause" onclick="togglePause()"
+                class="hidden ps-btn ps-btn-secondary">
+                <i class="fas fa-pause"></i> Pausar
+            </button>
+            <button id="btn-stop" onclick="stopRecording()"
+                class="hidden ps-btn ps-btn-danger">
+                <i class="fas fa-stop"></i> Detener y generar minuta
+            </button>
+        </div>
+    </header>
+
+    <!-- Editor de notas (arriba, como en Granola) -->
+    <main class="flex-1 min-h-0 overflow-y-auto">
+        <div class="max-w-2xl mx-auto px-8 py-8 h-full flex flex-col">
+            <input type="text" id="title" placeholder="Sin titulo"
+                class="bg-transparent text-[var(--text-primary)] text-2xl font-semibold focus:outline-none w-full mb-3 placeholder-[var(--ink-4)]"
+                oninput="titleDirty = true; scheduleSave()">
+            <div class="flex items-center gap-2 mb-5 text-xs text-[var(--text-tertiary)] flex-wrap">
+                <span id="meta-date"></span>
+                <span id="meta-channels"></span>
+                <!-- appearance-none + chevron propio: el select nativo era lo
+                     unico del encabezado que se veia como widget del sistema. -->
+                <span class="relative inline-flex items-center">
+                    <select id="template" onchange="saveTemplate()" aria-label="Plantilla de minuta"
+                        class="ps-select appearance-none text-xs cursor-pointer"
+                        style="width:auto;border-radius:var(--radius-pill);padding:2px 28px 2px 12px">
+                    </select>
+                    <i class="fas fa-chevron-down text-[9px] text-[var(--text-tertiary)] absolute right-2.5 pointer-events-none"></i>
+                </span>
+            </div>
+            <div id="focus-box" class="hidden mb-4 p-3 bg-[var(--accent-soft)] border border-[var(--accent-soft-strong)] rounded-[var(--radius-md)] text-sm text-[var(--accent-ink)]">
+                <span class="font-semibold text-[var(--accent-ink)] text-xs uppercase tracking-wider mr-2">Proposito:</span><span id="focus-text"></span>
+            </div>
+            <textarea id="notes" placeholder="Escribe tus notas aqui. Lo que anotes manda sobre el transcript cuando Plainspoken genere la minuta."
+                class="flex-1 min-h-[220px] bg-transparent text-[var(--text-primary)] text-[15px] resize-none focus:outline-none leading-relaxed placeholder-[var(--ink-4)]"
+                oninput="scheduleSave()"></textarea>
+            <p id="win-error" class="hidden mt-3 text-xs text-[var(--danger)]"></p>
+
+            <!-- Minuta, una vez generada -->
+            <section id="summary-box" class="hidden mt-8 pt-6 border-t border-[var(--border)]">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="ps-stat-label mt-0">Minuta</h3>
+                    <button onclick="regenerate()" id="btn-regen" class="text-xs text-[var(--text-tertiary)] hover:text-[var(--accent)] transition">
+                        <i class="fas fa-sync-alt mr-1"></i>Regenerar con mis notas
+                    </button>
+                </div>
+                <div id="summary" class="markdown-body text-[var(--text-secondary)]"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Panel de transcripcion en vivo (abajo, anclado) -->
+    <section id="transcript-panel" class="flex-shrink-0 bg-[var(--surface-card)] border-t border-[var(--border)] flex flex-col overflow-hidden" style="height: 40%;">
+        <div class="flex items-center gap-2 px-5 py-2 border-b border-[var(--border)] flex-shrink-0">
+            <i class="fas fa-waveform-lines text-[var(--ink-4)] text-xs"></i>
+            <span id="transcript-heading" class="ps-stat-label mt-0">Transcripcion en vivo</span>
+            <span id="transcript-hint" class="text-xs text-[var(--text-tertiary)]"></span>
+            <div class="ml-auto flex items-center gap-1">
+                <button onclick="copyTranscript()" class="p-1.5 text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] text-xs" title="Copiar transcripcion">
+                    <i class="fas fa-copy"></i>
+                </button>
+                <button onclick="togglePanel(true)" id="btn-panel" class="p-1.5 text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] text-xs" title="Minimizar">
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+            </div>
+        </div>
+        <!-- min-h-0: sin esto el item flex no baja de su contenido y el panel
+             no se puede minimizar (queda anclado al alto de la transcripcion). -->
+        <div id="transcript" class="flex-1 min-h-0 overflow-y-auto px-5 py-3 space-y-2 text-sm"></div>
+    </section>
+
+</div>
+
+<script src="/static/js/format.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const MEETING_ID = parseInt(params.get('id'), 10);
+
+let saveTimer = null;
+let pollTimer = null;
+let elapsedBase = 0;      // segundos reportados por el backend
+let elapsedAt = 0;        // Date.now() de ese reporte
+let isRecording = false;
+let renderedCount = -1;
+let panelOpen = true;
+let lastSegments = [];
+let stopping = false;
+// El titulo solo se manda al backend si el usuario lo edito: si no, la ventana
+// pisaria con "Grabando..." el titulo que genera el LLM al terminar.
+let titleDirty = false;
+// El layout de "reunion terminada" se aplica UNA vez: si el usuario despues
+// vuelve a abrir el panel de transcripcion, no se lo cerramos en el proximo tick.
+let finishedLayoutApplied = false;
+let panelUserOverride = false;
+
+if (!MEETING_ID) {
+    document.body.innerHTML = '<p class="p-8 text-sm text-[var(--danger)]">Falta el parametro ?id= de la reunion.</p>';
+}
+
+// ─── Carga inicial ───────────────────────────────────────────
+async function init() {
+    await loadTemplates();
+    await poll();
+    startPolling();
+    setInterval(tickTimer, 1000);
+    document.getElementById('notes').focus();
+}
+
+function startPolling() {
+    if (pollTimer) return;
+    pollTimer = setInterval(poll, 2000);
+}
+
+// Una reunion terminada no cambia sola: seguir pidiendo /live cada 2s para
+// siempre eran ~1.800 requests por hora por cada ventana vieja abierta.
+function stopPolling() {
+    clearInterval(pollTimer);
+    pollTimer = null;
+}
+
+async function loadTemplates() {
+    try {
+        const res = await fetch('/api/meetings/templates');
+        const data = await res.json();
+        const sel = document.getElementById('template');
+        sel.innerHTML = (data.templates || [])
+            .map(t => `<option value="${esc(t.name)}">${esc(t.label)}</option>`).join('');
+    } catch (e) { /* sin plantillas: se usa la default del backend */ }
+}
+
+// ─── Polling del estado ──────────────────────────────────────
+async function poll() {
+    let d, res;
+    try {
+        res = await fetch(`/api/meetings/${MEETING_ID}/live`);
+        d = await res.json();
+    } catch (e) {
+        setState('gris', 'Sin conexion con Plainspoken');
+        return;
+    }
+    if (res.status === 404 || d.detail) {
+        // La reunion no existe (o la borraron desde la app): no tiene sentido
+        // seguir pidiendola cada 2s y llenar la consola de 404.
+        setState('gris', 'Reunion no encontrada (se borro?)');
+        stopPolling();
+        return;
+    }
+
+    // El titulo y las notas solo se pisan si el usuario no los esta editando,
+    // para no borrarle lo que escribe mientras llega la respuesta.
+    const titleEl = document.getElementById('title');
+    const placeholderTitle = /^(grabando|procesando|recuperando)/i.test(d.title || '');
+    if (document.activeElement !== titleEl && !saveTimer) {
+        titleEl.value = placeholderTitle ? '' : (d.title || '');
+    }
+    const notesEl = document.getElementById('notes');
+    if (document.activeElement !== notesEl && !saveTimer && notesEl.value !== (d.live_notes || '')) {
+        notesEl.value = d.live_notes || '';
+    }
+
+    if (d.template) document.getElementById('template').value = d.template;
+    if (d.focus) {
+        document.getElementById('focus-text').textContent = d.focus;
+        document.getElementById('focus-box').classList.remove('hidden');
+    }
+    document.getElementById('meta-date').textContent = fmtDate(d.created_at || '');
+
+    isRecording = !!d.is_recording;
+    isPaused = !!d.paused;
+    elapsedBase = d.elapsed || 0;
+    elapsedAt = Date.now();
+
+    document.getElementById('btn-stop').classList.toggle('hidden', !isRecording);
+    const pauseBtn = document.getElementById('btn-pause');
+    pauseBtn.classList.toggle('hidden', !isRecording);
+    pauseBtn.innerHTML = isPaused
+        ? '<i class="fas fa-play"></i> Reanudar'
+        : '<i class="fas fa-pause"></i> Pausar';
+
+    if (isRecording && isPaused) {
+        setState('amarillo', 'En pausa (no se graba)');
+        renderHealth(d.channels_health, d.captured);
+    } else if (isRecording) {
+        setState('rojo', 'Grabando');
+        renderHealth(d.channels_health, d.captured);
+    } else {
+        document.getElementById('rec-health').innerHTML = '';
+        if (d.status === 'processing') {
+            setState('amarillo', 'Transcribiendo y generando minuta...');
+        } else if (d.status === 'error') {
+            setState('gris', 'La grabacion termino con error');
+        } else if (d.status === 'recording') {
+            // Sigue marcada como grabando pero el recorder ya no la tiene: se
+            // corto Plainspoken a mitad. Decir "terminada" en verde seria mentirle.
+            setState('gris', 'Grabacion interrumpida');
+        } else {
+            setState('verde', 'Reunion terminada');
+        }
+    }
+
+    renderTranscript(d);
+    renderSummary(d);
+    document.title = isRecording ? '⏺ Grabando - Plainspoken' : 'Notas de la reunion - Plainspoken';
+
+    // Terminada y con minuta lista: la minuta pasa a ser lo que importa.
+    const settled = !isRecording && d.status !== 'processing' && d.status !== 'recording';
+    if (settled && !finishedLayoutApplied) {
+        finishedLayoutApplied = true;
+        applyFinishedLayout(!!d.summary);
+    }
+    // Nada mas va a cambiar solo: dejar de pedir.
+    if (settled) stopPolling();
+}
+
+// Estando la reunion terminada, el editor deja de comerse el alto libre y el
+// panel de transcripcion se colapsa: si no, la minuta recien generada quedaba
+// debajo del fold, que es justo cuando es lo unico que se quiere leer.
+function applyFinishedLayout(hasSummary) {
+    document.getElementById('transcript-heading').textContent = 'Transcripcion';
+    const notes = document.getElementById('notes');
+    notes.classList.remove('flex-1', 'min-h-[220px]');
+    notes.classList.add('flex-none');
+    autoGrowNotes();
+    if (hasSummary && panelOpen && !panelUserOverride) togglePanel();
+}
+
+// Sin flex-1 el textarea necesita seguir a su contenido a mano.
+function autoGrowNotes() {
+    const notes = document.getElementById('notes');
+    if (notes.classList.contains('flex-1')) return;
+    notes.style.height = 'auto';
+    notes.style.height = Math.max(72, notes.scrollHeight) + 'px';
+}
+
+function setState(color, text) {
+    const map = { rojo: 'bg-[var(--rec)] ds-rec-pulse', amarillo: 'bg-[var(--warning)] ds-rec-pulse',
+                  verde: 'bg-[var(--accent)]', gris: 'bg-[var(--ink-4)]' };
+    document.getElementById('rec-dot').className =
+        `w-2.5 h-2.5 rounded-[var(--radius-pill)] flex-shrink-0 ${map[color] || map.gris}`;
+    document.getElementById('rec-state').textContent = text;
+}
+
+function renderHealth(channels, captured) {
+    const el = document.getElementById('rec-health');
+    const parts = [];
+    for (const [key, label] of [['mic', 'mic'], ['system', 'sistema']]) {
+        const ch = (channels || {})[key];
+        if (!ch || !ch.enabled) continue;
+        parts.push(ch.alive
+            ? `<span class="text-[var(--accent)]">${label} ✓</span>`
+            : `<span class="text-[var(--danger)] font-bold">${label} ✗ reconectando</span>`);
+    }
+    const total = Math.max((captured || {}).mic || 0, (captured || {}).system || 0);
+    const secs = (Date.now() - elapsedAt) / 1000 + elapsedBase;
+    if (!isPaused && secs > 15 && total < 1) {
+        parts.push('<span class="text-white bg-[var(--danger)] px-2 py-0.5 rounded font-bold">SIN AUDIO</span>');
+    }
+    el.innerHTML = parts.join(' ');
+}
+
+function tickTimer() {
+    if (!elapsedAt) return;
+    const secs = (isRecording && !isPaused)
+        ? Math.floor(elapsedBase + (Date.now() - elapsedAt) / 1000)
+        : Math.floor(elapsedBase);
+    document.getElementById('rec-timer').textContent = fmtTimer(secs);
+}
+
+// ─── Transcripcion ───────────────────────────────────────────
+function renderTranscript(d) {
+    const box = document.getElementById('transcript');
+    const hint = document.getElementById('transcript-hint');
+    const segs = d.segments || [];
+
+    if (segs.length) {
+        lastSegments = segs;
+        if (segs.length === renderedCount) return;   // nada nuevo, no repintar
+        renderedCount = segs.length;
+        const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+        box.innerHTML = segs.map(s => `
+            <div class="ds-fade-in">
+                <span class="text-xs font-semibold text-[var(--text-tertiary)] mr-2">${esc(s.speaker)}</span>
+                <span class="text-xs text-[var(--ink-4)] font-mono">${fmtTimer(Math.floor(s.t))}</span>
+                <p class="text-[var(--text-secondary)] leading-relaxed">${esc(s.text)}</p>
+            </div>`).join('');
+        if (atBottom) box.scrollTop = box.scrollHeight;
+        hint.textContent = '';
+        return;
+    }
+
+    // Sin segmentos en vivo: mostrar lo persistido (tras un F5 o ya terminada).
+    const stored = d.transcript || d.live_transcript || '';
+    if (stored) {
+        if (renderedCount === -2 && !d.is_recording) return;
+        renderedCount = -2;
+        box.innerHTML = `<pre class="whitespace-pre-wrap text-[var(--text-secondary)] leading-relaxed font-sans">${esc(stored)}</pre>`;
+        hint.textContent = '';
+        return;
+    }
+
+    box.innerHTML = '<div class="ps-empty"><i class="fas fa-waveform-lines ps-empty-icon"></i>'
+        + '<p class="ps-empty-title">Escuchando...</p>'
+        + '<p class="text-xs">El primer bloque aparece a los ~20 segundos de hablar.</p></div>';
+    hint.textContent = d.is_recording ? '' : '(sin audio todavia)';
+}
+
+function copyTranscript() {
+    const text = lastSegments.length
+        ? lastSegments.map(s => `[${s.speaker}] ${s.text}`).join('\n')
+        : document.getElementById('transcript').textContent.trim();
+    navigator.clipboard.writeText(text);
+}
+
+function togglePanel(fromUser = false) {
+    if (fromUser) panelUserOverride = true;
+    panelOpen = !panelOpen;
+    const panel = document.getElementById('transcript-panel');
+    panel.style.height = panelOpen ? '40%' : '38px';
+    document.getElementById('btn-panel').innerHTML =
+        `<i class="fas fa-chevron-${panelOpen ? 'down' : 'up'}"></i>`;
+}
+
+// ─── Minuta ──────────────────────────────────────────────────
+function renderSummary(d) {
+    const box = document.getElementById('summary-box');
+    if (!d.summary) { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    const el = document.getElementById('summary');
+    const html = renderMarkdown(d.summary);
+    if (el.dataset.raw !== d.summary) {
+        el.dataset.raw = d.summary;
+        el.innerHTML = html;
+    }
+}
+
+async function regenerate() {
+    const btn = document.getElementById('btn-regen');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Generando...';
+    btn.disabled = true;
+    await flushSave();
+    showError('');
+    try {
+        const res = await fetch(`/api/meetings/${MEETING_ID}/regenerate-summary`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ template: document.getElementById('template').value || null }),
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            // Sin esto, si Ollama no responde el boton volvia a la normalidad
+            // en silencio y parecia que no habia pasado nada.
+            showError(err.detail || 'No se pudo generar la minuta. Revisa que Ollama este corriendo.');
+        }
+    } catch (e) {
+        showError(`No se pudo generar la minuta: ${e}`);
+    } finally {
+        btn.innerHTML = '<i class="fas fa-sync-alt mr-1"></i>Regenerar con mis notas';
+        btn.disabled = false;
+        startPolling();   // la minuta nueva llega por el proximo tick
+        poll();
+    }
+}
+
+function showError(msg) {
+    const el = document.getElementById('win-error');
+    el.textContent = msg || '';
+    el.classList.toggle('hidden', !msg);
+}
+
+// ─── Guardado ────────────────────────────────────────────────
+function scheduleSave() {
+    autoGrowNotes();
+    document.getElementById('save-state').textContent = 'Escribiendo...';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { saveTimer = null; flushSave(); }, 700);
+}
+
+async function flushSave() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    const payload = { live_notes: document.getElementById('notes').value };
+    if (titleDirty) payload.title = document.getElementById('title').value;
+    try {
+        const res = await fetch(`/api/meetings/${MEETING_ID}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        // fetch() NO tira excepcion ante 404/500: resuelve normalmente. Sin
+        // este chequeo el usuario veia "Guardado HH:MM" mientras el backend
+        // rechazaba cada PUT, y perdia todas las notas de la reunion al cerrar.
+        if (!res.ok) {
+            document.getElementById('save-state').textContent =
+                `SIN GUARDAR (error ${res.status}) - copia tus notas`;
+            return;
+        }
+        const now = new Date();
+        document.getElementById('save-state').textContent =
+            `Guardado ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    } catch (e) {
+        document.getElementById('save-state').textContent = 'Sin guardar (Plainspoken no responde)';
+    }
+}
+
+async function saveTemplate() {
+    await fetch(`/api/meetings/${MEETING_ID}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ template: document.getElementById('template').value }),
+    });
+}
+
+// ─── Pausa (break) ───────────────────────────────────────────
+var isPaused = false;
+
+async function togglePause() {
+    const btn = document.getElementById('btn-pause');
+    btn.disabled = true;
+    try {
+        const res = await fetch(`/api/meetings/${isPaused ? 'resume' : 'pause'}`, { method: 'POST' });
+        if (!res.ok) setState('gris', 'No se pudo pausar/reanudar');
+    } catch (e) {
+        setState('gris', 'Plainspoken no responde');
+    } finally {
+        btn.disabled = false;
+        poll();
+    }
+}
+
+// ─── Detener ─────────────────────────────────────────────────
+async function stopRecording() {
+    if (stopping) return;
+    stopping = true;
+    const btn = document.getElementById('btn-stop');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Deteniendo...';
+    btn.disabled = true;
+    await flushSave();
+    try {
+        const res = await fetch(`/api/meetings/stop-recording/${MEETING_ID}`, { method: 'POST' });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            setState('gris', err.detail || 'No se pudo detener la grabacion');
+        }
+    } catch (e) {
+        setState('gris', 'No se pudo detener: Plainspoken no responde');
+    } finally {
+        stopping = false;
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-stop mr-1"></i> Detener y generar minuta';
+        isRecording = false;
+        poll();
+    }
+}
+
+// Guardar antes de cerrar la ventana: sendBeacon sobrevive al unload.
+window.addEventListener('beforeunload', () => {
+    if (!MEETING_ID) return;
+    const payload = { live_notes: document.getElementById('notes').value };
+    if (titleDirty) payload.title = document.getElementById('title').value;
+    const body = JSON.stringify(payload);
+    // El endpoint de notas acepta POST-como-beacon con el mismo shape del PUT.
+    navigator.sendBeacon(`/api/meetings/${MEETING_ID}/notes-beacon`,
+        new Blob([body], { type: 'application/json' }));
+});
+
+// Ctrl+S guarda ya (habito de editor).
+document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        flushSave();
+    }
+});
+
+// ─── Helpers ─────────────────────────────────────────────────
+// esc() y renderMarkdown() vienen de /static/js/format.js.
+
+function fmtTimer(sec) {
+    sec = Math.max(0, sec || 0);
+    const h = Math.floor(sec / 3600);
+    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+    const s = String(Math.floor(sec % 60)).padStart(2, '0');
+    return h > 0 ? `${h}:${m}:${s}` : `${m}:${s}`;
+}
+
+function fmtDate(s) {
+    if (!s) return '';
+    const d = new Date(s + 'Z');
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+if (MEETING_ID) init();
+</script>
+</body>
+</html>

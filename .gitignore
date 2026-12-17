@@ -1,0 +1,74 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Datos personales - NUNCA subir a GitHub (solo codigo)
+db/*.db
+db/*.db-shm
+db/*.db-wal
+db/backups/
+logs/
+recordings/
+settings.json
+
+# Archivos de audio (grabaciones de dictado y reuniones)
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac
+*.webm
+*.opus
+*.aac
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Logs sueltos y backups locales
+*.log
+*.bak
+_autostart_backup/
+_backup_tarea_Flow.xml
+.gstack/
+.superpowers/
+.claude/settings.local.json
+
+# pytest
+.pytest_cache/
+
+# agent tooling (nunca al repo publico)
+.agents/
+skills-lock.json
+
+# Export manifest: never commit internal/upstream-only files
+docs/
+.claude/
+settings.json*
+!settings.example.json
+db/dictations_brain_state.json
+models/
+_backup_tarea_*.xml
+_t1_*.log
+_transcribe*.log
+*.log.*
+HANDOFF.md
+TODO.md
+QA_PENDIENTE.md
+PERFORMANCE.md
+test_flow_tray.ps1
+reprocess_meetings.py

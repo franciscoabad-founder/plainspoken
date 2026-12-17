@@ -1,0 +1,5 @@
+/* Google Fonts substitution - no font binaries were provided by the source
+   codebase. Flag: if Plainspoken commissions/purchases real fonts later, swap
+   this file for local @font-face rules pointing at assets/fonts/ and update
+   tokens/typography.css if the family names change. */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fragment+Mono&display=swap');

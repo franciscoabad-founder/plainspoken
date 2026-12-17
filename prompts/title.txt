@@ -1,0 +1,7 @@
+Genera el titulo de una reunion de trabajo a partir de su minuta y del contexto. Reglas:
+- Maximo 8 palabras, en espanol.
+- Debe decir DE QUE trato la reunion en conjunto (el tema principal o la decision central), no lo primero que se hablo ni la charla de arranque (clima, saludos, problemas de audio).
+- Si se sabe con quien fue (persona, empresa, cliente o proyecto), incluyelo: ayuda a encontrar la reunion despues.
+- Devuelve SOLO el titulo, sin comillas, sin punto final.
+
+{context}

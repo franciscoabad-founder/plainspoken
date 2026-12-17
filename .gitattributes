@@ -1,0 +1,18 @@
+# Normaliza a LF en el repo y deja CRLF en el working tree de Windows.
+* text=auto
+
+*.py   text eol=lf
+*.js   text eol=lf
+*.html text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+*.json text eol=lf
+*.yml  text eol=lf
+
+# Scripts de Windows: CRLF de verdad (cmd.exe se atraganta con LF).
+*.bat  text eol=crlf
+*.ps1  text eol=crlf
+
+*.ico  binary
+*.db   binary
+*.wav  binary

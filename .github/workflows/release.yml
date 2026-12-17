@@ -1,0 +1,38 @@
+name: release
+
+# On a tag like v13.0.0: build plainspoken.zip (app only, no tests/dev files) and
+# publish a GitHub Release with the zip and install.ps1 attached.
+# install.ps1 downloads releases/latest/download/plainspoken.zip, so the asset name must not change.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build plainspoken.zip
+        run: |
+          set -euo pipefail
+          mkdir -p dist/plainspoken
+          git archive HEAD | tar -x -C dist/plainspoken
+          cd dist/plainspoken
+          rm -rf tests .github site .gitattributes .gitignore requirements-dev.txt \
+                 AGENTS.md CLAUDE.md EXPORT_MANIFEST.md DESIGN.md flow_debug.bat
+          cd ..
+          zip -r -q plainspoken.zip plainspoken
+          cp ../install.ps1 install.ps1
+          ls -la
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/plainspoken.zip dist/install.ps1 \
+            --title "Plainspoken ${GITHUB_REF_NAME}" --generate-notes

@@ -1,0 +1,28 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # Flow depende de CUDA, WASAPI y hardware de audio que no existe en el
+      # runner. Los tests son unitarios (mockean whisper/audio), asi que solo
+      # se instala lo que necesitan para importar los modulos bajo prueba.
+      - name: Instalar dependencias de test
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: pytest
+        run: python -m pytest tests -q

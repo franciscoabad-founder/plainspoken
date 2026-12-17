@@ -1,0 +1,37 @@
+faster-whisper>=1.0.0
+fastapi>=0.100.0
+uvicorn[standard]>=0.20.0
+sqlalchemy>=2.0.0
+sounddevice>=0.4.6
+soundcard>=0.4.2
+numpy>=1.24.0
+pynput>=1.7.6
+pyperclip>=1.8.2
+pyautogui>=0.9.54
+customtkinter>=5.2.0
+pystray>=0.19.0
+Pillow>=10.0.0
+watchdog>=3.0.0
+httpx>=0.24.0
+python-multipart>=0.0.6
+jinja2>=3.1.0
+pywebview>=5.0.0
+certifi>=2024.0.0
+pywinauto>=0.6.8
+# Media auto-pause via Windows SMTC. Si falta, app/media_control.py es un
+# no-op silencioso (el dictado sigue funcionando, pero no pausa Spotify/YouTube).
+winsdk>=1.0.0b10
+requests>=2.28.0
+# Verificacion de firma del id_token de Sign in with ChatGPT (proveedor LLM
+# "chatgpt"). Si falta, los claims se validan igual pero sin la firma.
+PyJWT[crypto]>=2.8.0
+
+ 
+ 
+# Anti-eco de reuniones (WebRTC AEC3), eco textual y diarizacion local
+livekit==1.1.20
+rapidfuzz==3.14.6
+sherpa-onnx==1.13.8
+
+# STT en streaming del dictado (ElevenLabs Scribe realtime, opt-in)
+websockets>=13.0
