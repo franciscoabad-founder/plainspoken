@@ -264,6 +264,9 @@ class _NoHeuristicCacheStaticFiles(StaticFiles):
 
 app.mount("/static", _NoHeuristicCacheStaticFiles(directory=str(WEB_DIR / "static")), name="static")
 
+from web.interview_api import router as _interview_router  # noqa: E402
+app.include_router(_interview_router)
+
 
 _STATE_CHANGING_METHODS = {"POST", "PUT", "DELETE", "PATCH"}
 

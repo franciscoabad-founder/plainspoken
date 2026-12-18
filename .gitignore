@@ -72,3 +72,6 @@ QA_PENDIENTE.md
 PERFORMANCE.md
 test_flow_tray.ps1
 reprocess_meetings.py
+
+# Entrevistas: transcripciones, notas y mapas del usuario (nunca al repo)
+data/

@@ -45,6 +45,10 @@
                     class="nav-btn ps-nav-item">
                     <i class="fas fa-sticky-note w-4 text-center text-xs opacity-70"></i> Notas
                 </button>
+                <button onclick="showSection('interviews')" id="nav-interviews"
+                    class="nav-btn ps-nav-item">
+                    <i class="fas fa-comments w-4 text-center text-xs opacity-70"></i> Entrevistas
+                </button>
                 <button onclick="showSection('inbox')" id="nav-inbox"
                     class="nav-btn ps-nav-item">
                     <i class="fas fa-inbox w-4 text-center text-xs opacity-70"></i> Dictados
@@ -292,6 +296,51 @@
             </section>
 
             <!-- VOCABULARIO -->
+            <!-- ENTREVISTAS -->
+            <section id="section-interviews" class="hidden p-10">
+                <div class="max-w-3xl mx-auto">
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-2xl font-semibold text-[var(--text-primary)]">Entrevistas</h2>
+                        <div class="flex items-center gap-2">
+                            <select id="iv-lang" class="ps-select" style="width:auto">
+                                <option value="es">Español</option>
+                                <option value="en">English</option>
+                            </select>
+                            <button onclick="startInterview()" class="ps-btn ps-btn-primary">
+                                <i class="fas fa-plus"></i> Nueva entrevista
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-sm text-[var(--text-secondary)] mb-1">
+                        Una conversación con IA que termina en notas para tu memoria personal y en un mapa de cada proceso de tu trabajo.
+                        Escribe tus respuestas o mantén <b>Ctrl+Alt</b> para dictarlas dentro de la caja.
+                    </p>
+                    <p id="iv-privacy" class="text-xs text-[var(--text-tertiary)] mb-6"></p>
+                    <div id="iv-list" class="space-y-2"></div>
+                    <div id="iv-room" class="hidden">
+                        <div class="flex items-center justify-between mb-3">
+                            <button onclick="closeInterview()" class="ps-btn ps-btn-secondary"><i class="fas fa-arrow-left"></i> Entrevistas</button>
+                            <span id="iv-title" class="text-sm text-[var(--text-secondary)]"></span>
+                        </div>
+                        <div id="iv-chat" class="space-y-3 mb-4"></div>
+                        <div id="iv-composer" class="ps-card">
+                            <textarea id="iv-text" rows="4" class="ps-input w-full" placeholder="Tu respuesta... (Ctrl+Alt para dictar)"></textarea>
+                            <div class="flex items-center justify-between mt-3 flex-wrap gap-2">
+                                <label class="text-xs text-[var(--text-secondary)] flex items-center gap-2">
+                                    <input type="checkbox" id="iv-sensitive" class="accent-[var(--accent)]">
+                                    Marcar como sensible (no se envía al modelo ni a las notas)
+                                </label>
+                                <div class="flex items-center gap-2">
+                                    <button id="iv-finish" onclick="finishInterview()" class="ps-btn ps-btn-secondary">Terminar y generar</button>
+                                    <button id="iv-send" onclick="sendAnswer()" class="ps-btn ps-btn-primary">Enviar</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="iv-result" class="hidden mt-6"></div>
+                    </div>
+                </div>
+            </section>
+
             <section id="section-vocab" class="hidden p-10">
                 <div class="max-w-3xl mx-auto">
                     <div class="flex items-center justify-between mb-8">
@@ -555,5 +604,6 @@
 
     <script src="/static/js/format.js"></script>
     <script src="/static/js/app.js"></script>
+    <script src="/static/js/interview.js"></script>
 </body>
 </html>

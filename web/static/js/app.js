@@ -21,6 +21,7 @@ function showSection(name) {
     const btn = document.getElementById(`nav-${name}`);
     if (btn) btn.classList.add('is-active');
     if (name === 'home') loadHome();
+    else if (name === 'interviews') loadInterviews();
     else if (name === 'inbox') loadInbox();
     else if (name === 'meetings') loadMeetings();
     else if (name === 'notes') loadNotes();

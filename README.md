@@ -1,6 +1,6 @@
 # Plainspoken
 
-**Open-source voice memory for Windows.** Plainspoken turns what you say into text you keep: push-to-talk dictation that pastes into any app, live meeting transcription with notes and minutes, and a vocabulary that learns your words. Notes can flow into your own knowledge base through a webhook you control. Spanish and English come first. Bring your own API keys or run fully local.
+**Open-source voice memory for Windows.** Plainspoken turns what you say into text you keep: push-to-talk dictation that pastes into any app, live meeting transcription with notes and minutes, AI interviews that turn a conversation about your work into notes and process maps, and a vocabulary that learns your words. Notes can flow into your own knowledge base through a webhook you control. Spanish and English come first. Bring your own API keys or run fully local.
 
 <!-- TODO: replace with the 20 s demo GIF (mixed sentence, stopwatch on screen). -->
 ![Demo: placeholder for a 20 second GIF of a mixed Spanish/English dictation](docs/demo-placeholder.gif)
@@ -17,6 +17,10 @@ I work in Spanish full of English words: standup, pull request, deploy, the name
 Plainspoken streams your audio to ElevenLabs Scribe realtime while you talk. In our test with 10 dictation sentences mixing Spanish and English, Plainspoken (with ElevenLabs Scribe) left every word in its original language and translated nothing. A cleanup step fixes punctuation and filler words and is told not to translate.
 
 It's a personal project I use every day, released for anyone who wants it. Not a company, no SLA.
+
+## AI interviews
+
+Answer an AI interviewer about your own work, by typing or dictating, and get notes for your personal knowledge base plus a map of each process you describe (who does what, decisions, waits, approvals, rework), saved on your PC as Markdown, JSON and Mermaid. Mark any answer sensitive and it never reaches the model. Details: [INTERVIEWS.md](INTERVIEWS.md).
 
 ## Quickstart
 

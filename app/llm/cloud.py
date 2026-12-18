@@ -302,6 +302,7 @@ class CloudLLM:
             }
             if system:
                 body["system"] = system
+            body.update(self._extra_body)  # p. ej. un max_tokens mayor para salidas largas
             return headers, body
 
         # openai, groq y openrouter comparten el formato chat/completions

@@ -1,5 +1,9 @@
 # Plainspoken Changelog
 
+## Unreleased
+
+- **AI interviews** (sidebar: Entrevistas). A conversation about your own work that produces notes for your knowledge base and a Mermaid/JSON map of each process. Local first, answers can be marked sensitive, nothing is sent unless you press the button. See INTERVIEWS.md.
+
 ## Sin publicar - Instalador de un comando
 
 - **Sin comillas de más en el dictado en tiempo real**: ElevenLabs Scribe realtime envolvía en comillas las palabras en inglés dentro de un dictado en español (el "deploy"). Ahora se quitan cuando envuelven 1 a 3 palabras sin puntuación de oración; se respetan las citas largas y cuando dijiste "comillas" o "quote" justo antes. Solo afecta a ese proveedor.
