@@ -1,7 +1,6 @@
-<!-- PLACEHOLDER: repo URL https://github.com/franciscoabad-founder/plainspoken is not final. -->
 # Plainspoken
 
-**Talk the way you actually talk.** Open-source push-to-talk dictation and meeting notes for Windows. Text ready in under a second, cents per hour with your own key or fully local, and Spanish and English handled well.
+**Open-source voice memory for Windows.** Plainspoken turns what you say into text you keep: push-to-talk dictation that pastes into any app, live meeting transcription with notes and minutes, and a vocabulary that learns your words. Notes can flow into your own knowledge base through a webhook you control. Spanish and English come first. Bring your own API keys or run fully local.
 
 <!-- TODO: replace with the 20 s demo GIF (mixed sentence, stopwatch on screen). -->
 ![Demo: placeholder for a 20 second GIF of a mixed Spanish/English dictation](docs/demo-placeholder.gif)
