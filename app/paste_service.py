@@ -174,6 +174,16 @@ def paste_text(text: str, leave_on_clipboard_if_blocked: bool = True) -> str:
     con Ctrl+V) o BLOCKED_ELEVATED_NOT_COPIED (modo privado, que pasa
     `leave_on_clipboard_if_blocked=False`, o si la copia fallo).
     """
+    if not _IS_WINDOWS:
+        # Native keyboard events leave every clipboard format untouched.
+        try:
+            from pynput.keyboard import Controller
+            Controller().type(text)
+            return "keyboard"
+        except Exception as exc:
+            print(f"[Paste] Keyboard unavailable: {type(exc).__name__}")
+            return "failed"
+
     hwnd = _foreground_window()
     if target_elevation(hwnd) == TARGET_BLOCKED:
         return _blocked(text, leave_on_clipboard_if_blocked)

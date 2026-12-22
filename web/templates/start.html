@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plainspoken · Dictado local</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f6f1e7;color:#261e17;margin:auto;width:min(89%,690px);font:17px/1.5 system-ui,sans-serif}
+header,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{justify-content:space-between;padding:24px 0;border-bottom:1px solid #d4c8b6}
+a{color:#913817;text-underline-offset:4px}
+strong{font:600 26px Georgia,serif;letter-spacing:-1px}
+h1{font:normal clamp(36px,6vw,58px)/1.05 Georgia,serif;letter-spacing:-.05em;margin:36px 0 12px}
+p,small{color:#635647}
+section{background:#fffaf1;border:1px solid #ded2c0;border-radius:16px;padding:clamp(15px,4vw,28px);margin:24px 0 14px}
+button,select,textarea{font:inherit;border:1px solid #cfc1ad;color:inherit;background:transparent;border-radius:8px;padding:10px 14px}
+button{cursor:pointer;font-weight:600}
+#record{background:#a54219;color:white;border-color:transparent}
+#record[aria-pressed=true]{background:#862521}
+button:disabled{opacity:.55;cursor:default}
+textarea{width:100%;display:block;resize:vertical;margin:16px 0;font:22px/1.4 Georgia,serif;background:white}
+#status{min-height:25px;margin:16px 0 0}
+meter{width:100%;height:14px;accent-color:#a54219}
+small{display:block;margin:12px 0}
+:focus-visible{outline:3px solid #28746c;outline-offset:3px}
+</style>
+<header><strong>Plainspoken</strong><a href="/">Abrir la aplicación →</a></header>
+<main>
+<h1>Prueba tu primer dictado</h1>
+<p>Pulsa «Dictar», permite el acceso al micrófono y di una frase. Pulsa «Terminar» para ver el texto.</p>
+<section>
+  <div class="row">
+    <button id="record" aria-pressed="false">● Dictar</button>
+    <select id="language" aria-label="Idioma del dictado"><option value="es">Español</option><option value="en">English</option></select>
+    <span id="timer">0 / 60 s</span>
+  </div>
+  <meter aria-label="Nivel de voz" min="0" max="1" value="0"></meter>
+  <p id="status" role="status">El audio se procesa en este equipo. La primera vez se descarga el modelo local.</p>
+  <textarea id="output" rows="3" aria-label="Texto dictado" placeholder="Tu texto aparecerá aquí."></textarea>
+  <div class="row"><button id="copy" disabled>Copiar texto</button><button id="clear" disabled>Borrar</button></div>
+</section>
+<small>Esta prueba no se guarda en la bandeja. Copia el texto antes de salir.</small>
+<p id="shortcut"></p>
+<details><summary>¿No funciona el micrófono?</summary>
+<p>Verifica la entrada predeterminada en los ajustes de sonido y permite el micrófono en el navegador o en Plainspoken. Si no ves movimiento en la barra, comprueba el botón de silencio y vuelve a intentarlo.</p>
+<p>En macOS, permite Micrófono, Accesibilidad y Monitorización de entrada para usar el atajo. En Linux con Wayland usa el botón Dictar y copia el resultado.</p></details>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const record = el('record'), output = el('output'), statusLine = el('status');
+const level = document.querySelector('meter');
+let recorder, stream, context, tick, frame;
+function updateButtons() {
+  el('copy').disabled = el('clear').disabled = !output.value;
+}
+output.oninput = updateButtons;
+el('clear').onclick = () => { output.value = ''; updateButtons(); output.focus(); };
+el('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(output.value);
+    statusLine.textContent = 'Texto copiado.';
+  } catch {
+    output.select();
+    statusLine.textContent = 'Usa Ctrl + C o ⌘ + C para copiar.';
+  }
+};
+function releaseMic() {
+  clearInterval(tick);
+  cancelAnimationFrame(frame);
+  stream?.getTracks().forEach(track => track.stop());
+  stream = null;
+  level.value = 0;
+}
+function reset() {
+  releaseMic();
+  context?.close().catch(() => {});
+  context = recorder = null;
+  record.textContent = '● Dictar';
+  record.setAttribute('aria-pressed','false');
+  record.disabled = el('language').disabled = false;
+}
+async function finish(chunks) {
+  record.disabled = true;
+  releaseMic();
+  statusLine.textContent = 'Transcribiendo en este equipo… La primera descarga puede tardar varios minutos.';
+  try {
+    const decoded = await context.decodeAudioData(await new Blob(chunks).arrayBuffer());
+    const count = Math.min(Math.round(decoded.duration * 16000), 960000);
+    const offline = new OfflineAudioContext(1, count, 16000);
+    const source = offline.createBufferSource();
+    source.buffer = decoded;
+    source.connect(offline.destination);
+    source.start();
+    const samples = (await offline.startRendering()).getChannelData(0);
+    const pcm = Int16Array.from(samples, n => Math.round(Math.max(-1, Math.min(1,n))*32767));
+    const response = await fetch('/api/first-dictation?language=' + el('language').value, {
+      method:'POST', headers:{'Content-Type':'audio/pcm'}, body:pcm
+    });
+    if (!response.ok) {
+      statusLine.textContent = response.status === 400 ? 'Di una frase más larga.' :
+        'No se pudo transcribir. Comprueba la conexión para la descarga inicial e inténtalo de nuevo.';
+      return;
+    }
+    const {text} = await response.json();
+    if (text) output.value = [output.value.trim(),text].filter(Boolean).join(' ');
+    updateButtons();
+    statusLine.textContent = text ? 'Listo. Puedes editar, copiar o seguir dictando.' : 'No se detectó voz. Revisa el micrófono y vuelve a intentar.';
+  } catch {
+    statusLine.textContent = 'No se pudo leer el audio. Prueba otra frase en un navegador actualizado.';
+  } finally { reset(); }
+}
+record.onclick = async () => {
+  if (recorder?.state === 'recording') {
+    record.disabled = true;
+    recorder.stop();
+    return;
+  }
+  record.disabled = true;
+  statusLine.textContent = 'Permite el uso del micrófono para continuar.';
+  try {
+    context = new AudioContext();
+    await context.resume();
+    stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    recorder = new MediaRecorder(stream);
+    const chunks = [];
+    recorder.ondataavailable = event => chunks.push(event.data);
+    recorder.onstop = () => finish(chunks);
+    const analyser = context.createAnalyser();
+    context.createMediaStreamSource(stream).connect(analyser);
+    const values = new Uint8Array(analyser.fftSize);
+    function meter() {
+      analyser.getByteTimeDomainData(values);
+      level.value = Math.min(1, Math.max(...values.map(n => Math.abs(n-128)))/48);
+      frame = requestAnimationFrame(meter);
+    }
+    recorder.start();
+    meter();
+    const start = Date.now();
+    el('timer').textContent = '0 / 60 s';
+    tick = setInterval(() => {
+      const seconds = Math.floor((Date.now()-start)/1000);
+      el('timer').textContent = seconds + ' / 60 s';
+      if (seconds >= 60 && recorder.state === 'recording') recorder.stop();
+    }, 250);
+    record.disabled = false;
+    el('language').disabled = true;
+    record.setAttribute('aria-pressed','true');
+    record.textContent = '■ Terminar';
+    statusLine.textContent = 'Grabando. Habla ahora.';
+  } catch {
+    reset();
+    statusLine.textContent = 'No se pudo abrir el micrófono. Revisa los permisos y la entrada de audio.';
+  }
+};
+window.addEventListener('pagehide', releaseMic);
+async function checkShortcut() {
+  try {
+    const state = await (await fetch('/api/dictation/status')).json();
+    el('shortcut').textContent = !state.listener_alive ? 'Puedes dictar aquí aunque el atajo global no esté disponible.' :
+      state.whisper?.ready ? 'En otras aplicaciones, mantén ' + state.hotkey + ' mientras hablas y suelta para escribir.' :
+      state.whisper?.error ? 'El modelo no se pudo cargar. Verifica la conexión y vuelve a probar.' :
+      'Preparando el dictado con teclado…';
+    if (state.listener_alive && state.whisper?.ready) return;
+  } catch { el('shortcut').textContent = 'Comprueba que Plainspoken esté abierto.'; }
+  setTimeout(checkShortcut, 4000);
+}
+checkShortcut();
+</script>
+</html>

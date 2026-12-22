@@ -3094,7 +3094,7 @@ def main():
 
     # Preload + warm up the Whisper model in the background so it's hot by
     # the time the user first presses the hotkey.
-    threading.Thread(target=whisper_service.get_model, daemon=True).start()
+    whisper_service.ensure_model_async()
     # Pay PortAudio/WASAPI's first-open initialization cost now instead of
     # during the user's first real recording (open+close a dummy stream).
     threading.Thread(target=_warmup_audio, daemon=True).start()
@@ -3122,7 +3122,7 @@ def main():
         print(f"[Plainspoken] Mic: {dev['name']}")
     except Exception as e:
         print(f"[Plainspoken] ERROR: No mic found: {e}")
-        sys.exit(1)
+        # A USB mic may be connected after launch. Keep the keyboard listener alive.
 
     global overlay, _listener, _listener_started_at
 
@@ -3133,7 +3133,8 @@ def main():
     print("[Plainspoken] Listening for hotkeys...")
 
     start_idle_unload_thread()
-    start_listener_watchdog_thread()
+    if sys.platform == "win32":
+        start_listener_watchdog_thread()
 
     if not args.no_tray:
         tray = create_tray(overlay)

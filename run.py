@@ -341,6 +341,8 @@ def main():
             print("[Plainspoken] Dictation app started")
 
         # 4. Start pywebview (Main thread, blocks)
+        if portable or not (config.BASE_DIR / ".first-dictation-shown").exists():
+            url += "/start"
         if portable and not args.headless:
             import webbrowser
             if server_ready and not args.hidden:
@@ -371,6 +373,13 @@ def main():
                 # deliberate quit.
                 log_startup("evento closed: ventana pywebview destruida")
 
+            def mark_opened():
+                try:
+                    (config.BASE_DIR / ".first-dictation-shown").touch()
+                except OSError:
+                    pass
+
+            w.events.loaded += mark_opened
             w.events.closing += on_closing
             w.events.closed += on_closed
 

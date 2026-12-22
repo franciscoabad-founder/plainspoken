@@ -27,7 +27,7 @@ from app import (
     desktop_window, home_stats,
 )
 from app.brain_sync import sync_meeting_to_brain_bg
-from app.stt import STT_REGISTRY
+from app.stt import STT_REGISTRY, local_whisper
 from app.llm import LLM_REGISTRY
 
 WEB_DIR = Path(__file__).parent
@@ -457,6 +457,45 @@ async def index():
     html_path = WEB_DIR / "templates" / "index.html"
     html_content = await asyncio.to_thread(html_path.read_text, encoding="utf-8")
     return HTMLResponse(_inject_asset_version(html_content))
+
+
+@app.get("/start", response_class=HTMLResponse)
+async def first_steps():
+    page = await asyncio.to_thread((WEB_DIR / "templates" / "start.html").read_text, encoding="utf-8")
+    return HTMLResponse(page, headers={"X-Frame-Options": "DENY", "Cache-Control": "no-store"})
+
+
+_first_audio_lock = threading.Lock()
+
+
+@app.post("/api/first-dictation")
+async def first_dictation(request: Request, language: str = "es"):
+    """Short local-only microphone test. No inbox, cloud provider or text logging."""
+    import numpy as np
+    if (request.url.hostname not in {"127.0.0.1", "localhost", "::1"}
+            or request.headers.get("origin") != f"{request.url.scheme}://{request.url.netloc}"):
+        raise HTTPException(403, "Local access only")
+    if language not in {"es", "en"} or request.headers.get("content-type") != "audio/pcm":
+        raise HTTPException(400, "Expected mono PCM at 16 kHz")
+    audio = bytearray()
+    async for chunk in request.stream():
+        if len(audio) + len(chunk) > 16000 * 2 * 60:
+            raise HTTPException(413, "Maximum 60 seconds")
+        audio.extend(chunk)
+    if len(audio) < 9600 or len(audio) % 2:
+        raise HTTPException(400, "Invalid audio length")
+
+    def decode():
+        if not _first_audio_lock.acquire(blocking=False):
+            raise HTTPException(409, "Busy")
+        try:
+            return local_whisper.transcribe_array(np.frombuffer(audio, dtype="<i2"), language=language)
+        except Exception as exc:
+            raise HTTPException(503, "Local model unavailable") from exc
+        finally:
+            _first_audio_lock.release()
+
+    return {"text": await asyncio.to_thread(decode)}
 
 
 @app.get("/meeting-window", response_class=HTMLResponse)

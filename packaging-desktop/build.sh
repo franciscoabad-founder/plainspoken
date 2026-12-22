@@ -14,7 +14,7 @@ cp packaging-desktop/launch.sh "$root/Plainspoken.command"
 chmod +x "$root/Plainspoken.command"
 export UV_PYTHON_INSTALL_DIR="$root/runtime"
 uv python install --no-bin 3.12
-python=$(uv python find --managed-python 3.12)
+python=$(uv python find 3.12)
 case "$python" in "$root"/*) ;; *) exit 3 ;; esac
 uv pip install --python "$python" --break-system-packages -r "$root/requirements.txt"
 # Only relative paths survive extraction on a different machine.

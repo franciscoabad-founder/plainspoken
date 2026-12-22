@@ -75,3 +75,4 @@ reprocess_meetings.py
 
 # Entrevistas: transcripciones, notas y mapas del usuario (nunca al repo)
 data/
+.first-dictation-shown
