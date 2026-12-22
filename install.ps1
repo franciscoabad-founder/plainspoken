@@ -78,14 +78,12 @@ $env:UV_CACHE_DIR = Join-Path $InstallDir "cache"
 $env:UV_NO_MODIFY_PATH = "1"
 
 # ---------------------------------------------------------------------------
-# 2. Stop a running Plainspoken from this folder (needed to update files in use)
+# 2. Avoid interrupting recordings during updates
 # ---------------------------------------------------------------------------
 $running = Get-CimInstance Win32_Process -Filter "Name='pythonw.exe' OR Name='python.exe'" -ErrorAction SilentlyContinue |
-    Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($venvDir, [StringComparison]::OrdinalIgnoreCase) }
+    Where-Object { $_.ExecutablePath -and ($_.ExecutablePath -in @((Join-Path $venvDir 'Scripts\python.exe'), (Join-Path $venvDir 'Scripts\pythonw.exe'))) }
 if ($running) {
-    Write-Step "Stopping the running Plainspoken to update it"
-    $running | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-    Start-Sleep -Seconds 2
+    Fail "Finish any recording and exit Plainspoken from the system tray before updating."
 }
 
 # ---------------------------------------------------------------------------
@@ -130,7 +128,7 @@ if (-not (Test-Path (Join-Path $SourceDir "requirements.txt"))) { Fail "No requi
 # models) is never part of the source, so it survives updates.
 if ($SourceDir -ne $InstallDir) {
     $skipDirs  = @(".git", ".github", ".venv", "venv", "tests", "__pycache__", ".pytest_cache",
-                   "recordings", "logs", "models", "site", "cache", "python", "tools", "backups")
+                   "recordings", "logs", "data", "models", "site", "cache", "python", "tools", "backups")
     $skipFiles = @("settings.json", "*.db", "*.db-shm", "*.db-wal", "*.log", "*.log.*", "*.pyc",
                    "dictations_brain_state.json")
     $srcLen = $SourceDir.TrimEnd('\').Length
@@ -245,8 +243,8 @@ Write-Host ""
 Write-Host "Plainspoken is installed in $InstallDir ($mins min)." -ForegroundColor Green
 Write-Host "Next:"
 Write-Host "  1. Open http://localhost:5000 (or the Plainspoken window) and go to Settings."
-Write-Host "  2. Paste an ElevenLabs or Groq API key. Without a key, dictation uses local Whisper"
-Write-Host "     (downloads ~1.5 GB the first time)."
+Write-Host "  2. Check your microphone and language (default es). Local Whisper downloads about 1.5 GB."
+Write-Host "     For local summaries, install Ollama separately and run ollama pull gemma3:4b."
 Write-Host "  3. Hold Ctrl+Alt, speak, release."
 Write-Host "Settings file: $settings"
 Write-Host "Update: run this installer again. Uninstall: $(Join-Path $InstallDir 'uninstall.ps1')"

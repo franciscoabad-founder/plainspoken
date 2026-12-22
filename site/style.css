@@ -1,0 +1,83 @@
+:root{--paper:#f6f1e7;--ink:#251e17;--copper:#a54219;--line:#d9cdbc;--soft:#655a4e;--white:#fffaf1}
+*{box-sizing:border-box}
+html[lang=en] span[lang=es],html[lang=es] span:not([lang]){display:none}
+body{margin:auto;width:min(1160px,89%);background:var(--paper);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+a{color:var(--copper);text-underline-offset:4px}
+a:hover{color:var(--ink)}
+button,summary{cursor:pointer;font:inherit;color:inherit}
+button{border:0;background:none}
+:focus-visible{outline:3px solid #21787e;outline-offset:4px}
+header,footer,nav,.brand,.choices,.label,.command{display:flex;align-items:center}
+header,footer{padding:23px 0;font-size:15px}
+header a,.cta{text-decoration:none}
+header a{color:inherit}
+nav{margin-left:auto;gap:30px;font-weight:550}
+.brand{gap:10px;font:600 28px Georgia,serif;letter-spacing:-1.4px}
+#language{border:1px solid var(--line);border-radius:7px;padding:6px 11px}
+section,footer{border-top:1px solid var(--line)}
+section{display:grid;grid-template-columns:41fr 55fr;gap:6%;padding:80px 0}
+.hero{grid-template-columns:1fr 1fr;align-items:center;padding:clamp(66px,8vw,120px) 0}
+.label,#language,code,b{font:14px/1.5 Consolas,monospace}
+.label{text-transform:uppercase;letter-spacing:1.35px;color:var(--copper);font-weight:bold;gap:10px}
+i{background:currentColor;width:8px;height:8px;border-radius:50%}
+h1,h2,#output{font:normal clamp(50px,5.8vw,78px)/1.01 Georgia,"Times New Roman",serif;letter-spacing:-.055em;margin:22px 0}
+em{color:var(--copper)}
+h2{font-size:clamp(36px,4vw,54px);margin-top:12px}
+p,small{color:var(--soft)}
+.hero p{max-width:460px;font-size:19px;margin:24px 0 30px}
+kbd{font:16px Consolas,monospace;background:var(--white);border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:1px 6px;color:var(--ink)}
+.cta,#copy{background:var(--copper);color:white;padding:15px 22px;border-radius:9px;font-weight:600}
+.cta{display:inline-flex;align-items:center;gap:12px}
+.cta:hover,#copy:hover{background:#793013;color:white}
+small{display:block;margin-top:14px;font-size:14px}
+.demo{text-align:center;min-width:0}
+.choices{width:fit-content;margin:0 auto 22px;background:#eae2d5;border-radius:28px;padding:4px;font-size:15px}
+.choices button{border-radius:23px;padding:9px 21px;font-weight:550}
+.choices button:hover{text-decoration:underline}
+.choices [aria-pressed=true]{background:var(--white);box-shadow:0 2px 5px #45200820;color:var(--copper)}
+.sheet{border-radius:20px;overflow:hidden;background:var(--white);box-shadow:0 20px 40px -20px #64340945,0 0 0 1px var(--line);text-align:left}
+.tape,.result{padding:27px 33px}
+.tape{background:#28221e;color:var(--white)}
+.tape .label{color:#ffb080}
+b{margin-left:auto}
+#wave{display:flex;align-items:center;gap:3px;height:100px;margin:8px 0}
+#wave i{flex:1;border-radius:4px;background:#ff995d}
+#speech{font-size:18px;line-height:1.45;min-height:3em}
+#output{font-size:clamp(25px,2.3vw,32px);letter-spacing:-.03em;line-height:1.22;min-height:3.7em;margin:12px 0 0}
+#output:after{content:"";border-right:2px solid var(--copper);margin-left:4px}
+.demo small{margin-top:25px}
+ol{padding-left:24px;margin:0;min-width:0}
+li{padding:0 0 20px 8px}
+li::marker{color:var(--copper);font-weight:bold}
+.command{margin-top:15px;gap:12px;padding:14px;border:1px solid var(--line);border-radius:9px;background:var(--white)}
+code{overflow-wrap:anywhere;min-width:0}
+#copy{font-size:15px;padding:10px 14px}
+details{padding:20px 0;border-bottom:1px solid var(--line)}
+summary{font-size:19px;font-weight:550}
+summary::marker{color:var(--copper)}
+footer{gap:6px}
+footer a:last-child{margin-left:auto}
+@media(max-width:950px){
+  body{max-width:640px}
+  section,.hero{grid-template-columns:100%;gap:35px;padding:50px 0}
+  .hero p{max-width:none}
+  h1{font-size:clamp(40px,10.8vw,72px)}
+  nav{gap:16px}
+  nav a:nth-child(2){display:none}
+}
+@media(max-width:600px){
+  header{padding:16px 0}
+  .brand{font-size:23px;gap:7px}
+  .brand img{width:29px;height:29px}
+  nav a:first-child{display:none}
+  nav{font-size:14px;gap:10px}
+  .choices{width:100%;font-size:14px}
+  .choices button{padding:10px 2px;flex:1}
+  .result,.tape{padding:22px}
+  .hero p{font-size:17px}
+  .command{display:block}
+  #copy{display:block;margin-top:10px;width:100%}
+  #wave{height:76px;gap:2px}
+  .label{font-size:12px}
+}
+@media(max-width:365px){nav a:nth-child(3){display:none}.choices{font-size:12px}}
