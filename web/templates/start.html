@@ -120,7 +120,7 @@ record.onclick = async () => {
   try {
     context = new AudioContext();
     await context.resume();
-    stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
     recorder = new MediaRecorder(stream);
     const chunks = [];
     recorder.ondataavailable = event => chunks.push(event.data);

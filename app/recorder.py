@@ -22,7 +22,13 @@ import struct
 import threading
 import tempfile
 import numpy as np
-import sounddevice as sd
+try:
+    import sounddevice as sd
+except OSError:
+    if not sys.platform.startswith("linux"):
+        raise
+    # Browser dictation still works on systems without native PortAudio.
+    sd = None
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -217,6 +223,8 @@ def list_devices() -> dict:
     """Enumerate input mics (sounddevice/WASAPI) and output speakers
     (soundcard, used as loopback sources)."""
     mics = []
+    if sd is None:
+        return {"mics": [], "speakers": []}
     try:
         try:
             default_name = sd.query_devices(kind="input").get("name") or ""
@@ -266,6 +274,9 @@ def resolve_mic_index(name: str | None) -> int | None:
 
 
 def get_mic_status() -> dict:
+    if sd is None:
+        return {"available": False, "device": None,
+                "message": "Para el micrófono nativo instala libportaudio2 o usa Dictar en el navegador."}
     try:
         device = sd.query_devices(kind="input")
         return {"available": True, "device": device.get("name")}
@@ -574,6 +585,8 @@ def start(use_mic: bool = True, use_system: bool = True,
         if not use_mic and not use_system:
             return False, "Hay que activar al menos un canal (microfono o sistema)"
 
+        if use_mic and sd is None:
+            return False, get_mic_status()["message"]
         if use_system:
             status = get_loopback_status()
             if not status["available"]:

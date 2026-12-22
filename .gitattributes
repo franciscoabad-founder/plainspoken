@@ -17,3 +17,4 @@
 *.db   binary
 *.wav  binary
 *.sh text eol=lf
+*.cmd text eol=crlf

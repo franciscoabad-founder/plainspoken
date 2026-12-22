@@ -8,17 +8,23 @@
 
 ## Instalación rápida
 
+**Windows** · Extrae el ZIP y abre **Install Plainspoken.cmd**. Cuando veas la pantalla de prueba, pulsa **Dictar**, permite el micrófono, habla y pulsa **Terminar**. Para otras aplicaciones usa Ctrl + Alt.
+
+**macOS y Linux** · [Paquetes de prueba, permisos y limitaciones](DESKTOP.md).
+
+### Instalación alternativa para Windows
+
 Windows 10 u 11 (x64) y un micrófono. Sin permisos de administrador y sin instalar Python antes.
 
-Abre PowerShell (menú Inicio, escribe "PowerShell") y pega:
+En la carpeta extraída ejecuta
 
 ```powershell
-irm https://raw.githubusercontent.com/franciscoabad-founder/plainspoken/main/install.ps1 | iex
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 El [instalador](install.ps1) configura Python 3.12, crea un acceso en Inicio y hace que Plainspoken arranque con Windows. Para actualizar, termina la grabación, sal desde la bandeja del sistema y vuelve a ejecutar el comando. Los ajustes y el historial se conservan en `%LOCALAPPDATA%\Plainspoken`. Para usar opciones como `-NoAutostart` o `-WithLocalWhisper`, descarga el script y ejecútalo con las opciones que quieras.
 
-1. En **Ajustes**, revisa el micrófono y el idioma. El valor inicial es `es`. La primera descarga del modelo local de Whisper ocupa unos 1,5 GB.
+1. En **Ajustes**, revisa el micrófono y el idioma. El valor inicial es `es`. La primera descarga del modelo local de Whisper ocupa unos 150 MB.
 2. En el Bloc de notas, mantén `Ctrl+Alt`, habla y suelta. En CPU puede tardar más que con una GPU NVIDIA compatible.
 3. Para limpiar texto, generar minutas y hacer entrevistas en local, instala Ollama por separado y ejecuta `ollama pull gemma3:4b`. Los proveedores en la nube son opcionales y pueden cobrar por uso.
 

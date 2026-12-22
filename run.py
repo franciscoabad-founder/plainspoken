@@ -225,8 +225,10 @@ def main():
         portable = sys.platform != "win32"
         if portable:
             args.no_overlay = args.no_tray = True
-            if sys.platform == "linux" and os.getenv("XDG_SESSION_TYPE") == "wayland":
-                args.no_dictation = True
+            if sys.platform == "linux":
+                from app import recorder
+                if recorder.sd is None or os.getenv("WAYLAND_DISPLAY") or not os.getenv("DISPLAY"):
+                    args.no_dictation = True
 
         log_startup("Iniciando arranque de Plainspoken")
 

@@ -489,7 +489,7 @@ async def first_dictation(request: Request, language: str = "es"):
         if not _first_audio_lock.acquire(blocking=False):
             raise HTTPException(409, "Busy")
         try:
-            return local_whisper.transcribe_array(np.frombuffer(audio, dtype="<i2"), language=language)
+            return local_whisper.transcribe_array(np.frombuffer(audio, dtype="<i2"), language=language, beam_size=5)
         except Exception as exc:
             raise HTTPException(503, "Local model unavailable") from exc
         finally:

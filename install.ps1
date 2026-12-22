@@ -127,10 +127,10 @@ if (-not (Test-Path (Join-Path $SourceDir "requirements.txt"))) { Fail "No requi
 # Copy code over the install folder. User data (settings.json, db/*.db, recordings, logs,
 # models) is never part of the source, so it survives updates.
 if ($SourceDir -ne $InstallDir) {
-    $skipDirs  = @(".git", ".github", ".venv", "venv", "tests", "packaging-desktop", "__pycache__", ".pytest_cache",
+    $skipDirs  = @(".git", ".github", ".venv", "venv", "tests", "dist", "build", "packaging-desktop", "__pycache__", ".pytest_cache",
                    "recordings", "logs", "data", "models", "site", "cache", "python", "tools", "backups")
     $skipFiles = @("settings.json", "*.db", "*.db-shm", "*.db-wal", "*.log", "*.log.*", "*.pyc",
-                   "dictations_brain_state.json")
+                   "dictations_brain_state.json", "Install Plainspoken.cmd", ".first-dictation-shown")
     $srcLen = $SourceDir.TrimEnd('\').Length
     Get-ChildItem -Path $SourceDir -Recurse -File -Force | ForEach-Object {
         $rel = $_.FullName.Substring($srcLen).TrimStart('\')

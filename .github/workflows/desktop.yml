@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-24.04]
+        os: [windows-latest, macos-26, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 24
     env:
@@ -24,7 +24,8 @@ jobs:
           $dir = Join-Path $env:RUNNER_TEMP "Plainspoken Test"
           # Exercise both bootstrap downloads, even on an image with developer tools.
           $env:Path = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
-          .\install.ps1 -InstallDir $dir -NoStart -NoShortcuts -NoAutostart
+          & ".\Install Plainspoken.cmd" -InstallDir $dir -NoStart -NoShortcuts -NoAutostart
+          if ($LASTEXITCODE) { exit 1 }
           $source = $PWD
           Set-Location $dir
           & .\.venv\Scripts\python.exe -c "import sys,tkinter,webview; assert sys.base_prefix.lower().startswith(sys.argv[1].lower()), sys.base_prefix" "$dir\python"
@@ -33,8 +34,6 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
       - if: runner.os != 'Windows'
         uses: astral-sh/setup-uv@v7
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libportaudio2
       - if: runner.os != 'Windows'
         run: bash packaging-desktop/build.sh
       - if: runner.os != 'Windows'
