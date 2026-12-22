@@ -2,6 +2,7 @@ name: Desktop packages
 on:
   push:
     branches: [codex/desktop-platforms]
+    paths: ["packaging-desktop/**", "app/**", "web/**", "run.py", "requirements.txt", ".github/workflows/desktop.yml", "*.ps1", "*.cmd"]
   workflow_dispatch:
     inputs:
       mac_runner:
@@ -16,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, "${{ inputs.mac_runner || 'macos-15-intel' }}", ubuntu-24.04]
+        os: [windows-latest, "${{ inputs.mac_runner || 'macos-26' }}", ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 24
     env:
@@ -28,9 +29,22 @@ jobs:
         shell: powershell
         run: |
           $dir = Join-Path $env:RUNNER_TEMP "Plainspoken Test"
+          git archive HEAD --prefix=Plainspoken/ --format=zip --output=plainspoken.zip app db web prompts config.py run.py requirements.txt settings.example.json LICENSE INTERVIEWS.md DESKTOP.md icon.ico install.ps1 uninstall.ps1 "Install Plainspoken.cmd"
+          if ($LASTEXITCODE) { exit 1 }
+          Expand-Archive -LiteralPath plainspoken.zip -DestinationPath "$env:RUNNER_TEMP\download"
           # Exercise both bootstrap downloads, even on an image with developer tools.
           $env:Path = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
-          & ".\Install Plainspoken.cmd" -InstallDir $dir -NoStart -NoShortcuts -NoAutostart
+          & "$env:RUNNER_TEMP\download\Plainspoken\Install Plainspoken.cmd" -InstallDir $dir -NoStart
+          if ($LASTEXITCODE) { exit 1 }
+          foreach ($folder in @("Programs","Startup")) {
+            $lnk = Join-Path ([Environment]::GetFolderPath($folder)) "Plainspoken.lnk"
+            if (!(Test-Path $lnk)) { throw "Missing shortcut $folder" }
+            $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+            if ($shortcut.TargetPath -ne "$dir\.venv\Scripts\pythonw.exe") { throw "Invalid shortcut" }
+          }
+          $hash = (Get-FileHash "$dir\settings.json").Hash
+          & "$env:RUNNER_TEMP\download\Plainspoken\Install Plainspoken.cmd" -InstallDir $dir -NoStart -NoAutostart
+          if ((Get-FileHash "$dir\settings.json").Hash -ne $hash) { throw "Settings changed" }
           if ($LASTEXITCODE) { exit 1 }
           $source = $PWD
           Set-Location $dir
@@ -38,6 +52,19 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           & .\.venv\Scripts\python.exe "$source\packaging-desktop\smoke.py" "$source\packaging-desktop\meeting.wav"
           if ($LASTEXITCODE) { exit 1 }
+      - if: runner.os == 'Windows'
+        name: First dictation through virtual audio input
+        shell: pwsh
+        run: |
+          python -m pip install playwright
+          python -m playwright install chromium --only-shell
+          python packaging-desktop/browser_smoke.py
+      - if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Plainspoken-Windows-X64
+          path: plainspoken.zip
+          retention-days: 14
       - if: runner.os != 'Windows'
         uses: astral-sh/setup-uv@v7
       - if: runner.os != 'Windows'
