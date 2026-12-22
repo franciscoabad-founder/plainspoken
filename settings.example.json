@@ -1,7 +1,7 @@
 {
   "_comentario": "Copia este archivo a settings.json y ajusta lo que quieras. settings.json esta en .gitignore. Cualquier clave que no pongas toma su default de config.py.",
-  "whisper_model": "large-v3-turbo",
-  "whisper_device": "auto",
+  "whisper_model": "base",
+  "whisper_device": "cpu",
   "whisper_compute_type": "auto",
   "ollama_model": "gemma3:4b",
   "ollama_url": "http://localhost:11434",
@@ -9,7 +9,7 @@
   "hands_free_hotkey": "ctrl+alt+space",
   "private_hotkey": "ctrl+alt+p",
   "cleanup_enabled": false,
-  "watch_folder": "C:\\Users\\TU_USUARIO\\OneDrive\\Recordings",
+  "watch_folder": "",
   "web_port": 5000,
   "language": "es",
   "_comentario_red": "web_host controla en que interfaz escucha el servidor. '127.0.0.1' (default) = solo esta PC, seguro. Poné '0.0.0.0' SOLO si querés entrar desde otro dispositivo de tu red o via VPN/Tailscale, entendiendo que la API no tiene password.",

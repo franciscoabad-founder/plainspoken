@@ -1,0 +1,46 @@
+name: Desktop packages
+on:
+  push:
+    branches: [codex/desktop-platforms]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 24
+    env:
+      HF_HUB_DISABLE_XET: "1"
+      UV_PYTHON_PREFERENCE: only-managed
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "Plainspoken Test"
+          # Exercise both bootstrap downloads, even on an image with developer tools.
+          $env:Path = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          .\install.ps1 -InstallDir $dir -NoStart -NoShortcuts -NoAutostart
+          $source = $PWD
+          Set-Location $dir
+          & .\.venv\Scripts\python.exe -c "import sys,tkinter,webview; assert sys.base_prefix.lower().startswith(sys.argv[1].lower()), sys.base_prefix" "$dir\python"
+          if ($LASTEXITCODE) { exit 1 }
+          & .\.venv\Scripts\python.exe "$source\packaging-desktop\smoke.py" "$source\packaging-desktop\meeting.wav"
+          if ($LASTEXITCODE) { exit 1 }
+      - if: runner.os != 'Windows'
+        uses: astral-sh/setup-uv@v7
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libportaudio2
+      - if: runner.os != 'Windows'
+        run: bash packaging-desktop/build.sh
+      - if: runner.os != 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Plainspoken-${{ runner.os }}-${{ runner.arch }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+          retention-days: 14

@@ -127,7 +127,7 @@ if (-not (Test-Path (Join-Path $SourceDir "requirements.txt"))) { Fail "No requi
 # Copy code over the install folder. User data (settings.json, db/*.db, recordings, logs,
 # models) is never part of the source, so it survives updates.
 if ($SourceDir -ne $InstallDir) {
-    $skipDirs  = @(".git", ".github", ".venv", "venv", "tests", "__pycache__", ".pytest_cache",
+    $skipDirs  = @(".git", ".github", ".venv", "venv", "tests", "packaging-desktop", "__pycache__", ".pytest_cache",
                    "recordings", "logs", "data", "models", "site", "cache", "python", "tools", "backups")
     $skipFiles = @("settings.json", "*.db", "*.db-shm", "*.db-wal", "*.log", "*.log.*", "*.pyc",
                    "dictations_brain_state.json")
@@ -194,6 +194,11 @@ $settings = Join-Path $InstallDir "settings.json"
 $example  = Join-Path $InstallDir "settings.example.json"
 if (-not (Test-Path $settings) -and (Test-Path $example)) {
     Copy-Item $example $settings
+    if ($WithLocalWhisper) {
+        $defaults = Get-Content -LiteralPath $settings -Raw -Encoding UTF8 | ConvertFrom-Json
+        $defaults.whisper_device = "auto"
+        [IO.File]::WriteAllText($settings, ($defaults | ConvertTo-Json -Depth 16))
+    }
     Write-Ok "Created settings.json"
 }
 
@@ -243,7 +248,7 @@ Write-Host ""
 Write-Host "Plainspoken is installed in $InstallDir ($mins min)." -ForegroundColor Green
 Write-Host "Next:"
 Write-Host "  1. Open http://localhost:5000 (or the Plainspoken window) and go to Settings."
-Write-Host "  2. Check your microphone and language (default es). Local Whisper downloads about 1.5 GB."
+Write-Host "  2. Check your microphone and language (default es). Local Whisper downloads about 150 MB."
 Write-Host "     For local summaries, install Ollama separately and run ollama pull gemma3:4b."
 Write-Host "  3. Hold Ctrl+Alt, speak, release."
 Write-Host "Settings file: $settings"

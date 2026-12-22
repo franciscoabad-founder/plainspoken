@@ -222,6 +222,11 @@ def main():
         parser.add_argument("--headless", action="store_true", help="No native window (headless)")
         parser.add_argument("--hidden", action="store_true", help="Start with native window hidden")
         args = parser.parse_args()
+        portable = sys.platform != "win32"
+        if portable:
+            args.no_overlay = args.no_tray = True
+            if sys.platform == "linux" and os.getenv("XDG_SESSION_TYPE") == "wayland":
+                args.no_dictation = True
 
         log_startup("Iniciando arranque de Plainspoken")
 
@@ -336,6 +341,12 @@ def main():
             print("[Plainspoken] Dictation app started")
 
         # 4. Start pywebview (Main thread, blocks)
+        if portable and not args.headless:
+            import webbrowser
+            if server_ready and not args.hidden:
+                webbrowser.open(url)
+            args.headless = True
+
         if not args.headless:
             log_startup("creando ventana webview")
             import webview

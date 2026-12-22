@@ -16,3 +16,4 @@
 *.ico  binary
 *.db   binary
 *.wav  binary
+*.sh text eol=lf
