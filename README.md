@@ -1,12 +1,14 @@
 # Plainspoken
 
-**Open-source dictation and meeting notes for Windows.** Hold `Ctrl+Alt`, speak and release to paste text into the active app. Follow a meeting transcript as you take notes, or [turn an interview into a process map](INTERVIEWS.md). Built for Spanish and English.
+**Open-source dictation and meeting notes for Windows, macOS and Linux.** On Windows, hold `Ctrl+Alt`, speak and release to paste text into the active app. Follow a meeting transcript as you take notes, or [turn an interview into a process map](INTERVIEWS.md). Built for Spanish and English.
 
 [Interactive examples](https://franciscoabad-founder.github.io/plainspoken/?lang=en) · [Install](#quickstart) · [Leer en español](README.es.md) · [MIT](LICENSE)
 
 [![Example of spoken words turned into a chat message](site/preview.png)](https://franciscoabad-founder.github.io/plainspoken/?lang=en)
 
 ## Quickstart
+
+[Windows 10 / 11 · x64](https://github.com/franciscoabad-founder/plainspoken/releases/download/desktop-0.1.0/plainspoken.zip) · [macOS 15+ · Intel](https://github.com/franciscoabad-founder/plainspoken/releases/download/desktop-0.1.0/Plainspoken-macOS-x86_64.tar.gz) · [Linux x86_64 · Ubuntu](https://github.com/franciscoabad-founder/plainspoken/releases/download/desktop-0.1.0/Plainspoken-Linux-x86_64.tar.gz)
 
 **Windows** · Extract the ZIP and open **Install Plainspoken.cmd**. Click **Dictar**, allow microphone access, speak and click **Terminar**. Use Ctrl + Alt in other apps.
 

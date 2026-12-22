@@ -3,7 +3,7 @@ const spanish = (query.get('lang') || navigator.language).toLowerCase().startsWi
 const language = document.querySelector('#language');
 document.documentElement.lang = spanish ? 'es' : 'en';
 if (spanish) {
-  document.title = 'Plainspoken — Dictado y notas de reunión para Windows';
+  document.title = 'Plainspoken — Dictado y notas de reunión para Windows, macOS y Linux';
   language.textContent = 'EN';
   language.lang = 'en';
 }
@@ -45,18 +45,26 @@ buttons.forEach((button, i) => button.addEventListener('click', () => {
 }));
 showExample(0);
 
-document.querySelector('#copy').addEventListener('click', async () => {
-  const code = document.querySelector('.command code');
-  const status = document.querySelector('[role=status]');
-  try {
-    await navigator.clipboard.writeText(code.textContent);
-    status.textContent = spanish ? 'Comando copiado.' : 'Command copied.';
-  } catch {
-    const range = document.createRange();
-    range.selectNodeContents(code);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    status.textContent = spanish ? 'Pulsa Ctrl + C para copiar.' : 'Press Ctrl + C to copy.';
-  }
-});
+// Avoid guessing Mac processor type. Keep every package visible.
+const ua = navigator.userAgent;
+const platform = navigator.userAgentData?.platform || navigator.platform || '';
+const mobile = /Android|iPhone|iPad|iPod/i.test(ua) ||
+  (platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const system = mobile ? '' :
+  /Win/i.test(platform) && /Win64|x64|WOW64/i.test(ua) && !/ARM/i.test(ua) ? 'windows' :
+  /Linux/i.test(platform) && /x86_64|x64/i.test(ua) && !/CrOS|Android/i.test(ua) ? 'linux' : '';
+const cta = document.querySelector('.cta');
+if (system) {
+  const card = document.querySelector('#download-' + system);
+  card.classList.add('recommended');
+  const name = card.querySelector('h3').textContent;
+  cta.textContent = (spanish ? 'Descargar para ' : 'Download for ') + name + ' ↓';
+  cta.href = card.querySelector('.get').href;
+  const all = document.createElement('a');
+  all.href = '#setup';
+  all.style.cssText = 'display:block;width:fit-content;margin-top:13px;font-size:15px';
+  all.textContent = spanish ? 'Otros sistemas e instrucciones' : 'Other platforms and setup';
+  cta.after(all);
+} else if (!mobile && /Mac/i.test(platform)) {
+  cta.textContent = spanish ? 'Ver descargas para Mac ↓' : 'See Mac downloads ↓';
+}

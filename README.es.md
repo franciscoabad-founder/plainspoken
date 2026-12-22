@@ -1,12 +1,14 @@
 # Plainspoken
 
-**Dictado y notas de reunión para Windows, gratis y de código abierto.** Mantén `Ctrl+Alt`, habla y suelta para pegar el texto en la aplicación activa. Sigue la transcripción de una reunión mientras tomas notas o [convierte una entrevista en un mapa de procesos](INTERVIEWS.md). Pensado para español e inglés.
+**Dictado y notas de reunión para Windows, macOS y Linux, gratis y de código abierto.** En Windows, mantén `Ctrl+Alt`, habla y suelta para pegar el texto en la aplicación activa. Sigue la transcripción de una reunión mientras tomas notas o [convierte una entrevista en un mapa de procesos](INTERVIEWS.md). Pensado para español e inglés.
 
 [Ejemplos interactivos](https://franciscoabad-founder.github.io/plainspoken/?lang=es) · [Instalar](#instalación-rápida) · [Read in English](README.md) · [MIT](LICENSE)
 
 [![Ejemplo de dictado convertido en mensaje](site/preview.png)](https://franciscoabad-founder.github.io/plainspoken/?lang=es)
 
 ## Instalación rápida
+
+[Windows 10 / 11 · x64](https://github.com/franciscoabad-founder/plainspoken/releases/download/desktop-0.1.0/plainspoken.zip) · [macOS 15+ · Intel](https://github.com/franciscoabad-founder/plainspoken/releases/download/desktop-0.1.0/Plainspoken-macOS-x86_64.tar.gz) · [Linux x86_64 · Ubuntu](https://github.com/franciscoabad-founder/plainspoken/releases/download/desktop-0.1.0/Plainspoken-Linux-x86_64.tar.gz)
 
 **Windows** · Extrae el ZIP y abre **Install Plainspoken.cmd**. Cuando veas la pantalla de prueba, pulsa **Dictar**, permite el micrófono, habla y pulsa **Terminar**. Para otras aplicaciones usa Ctrl + Alt.
 

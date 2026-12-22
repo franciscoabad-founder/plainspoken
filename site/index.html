@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Plainspoken — Open-source dictation and meeting notes for Windows</title>
-<meta name="description" content="Dictate into Windows apps, take live meeting notes and map your work in Spanish and English. Free, MIT licensed, local by default.">
+<title>Plainspoken — Open-source dictation and meeting notes for Windows, macOS and Linux</title>
+<meta name="description" content="Dictate on your computer, take live meeting notes and map your work in Spanish and English. Free, MIT licensed, local by default.">
 <link rel="canonical" href="https://franciscoabad-founder.github.io/plainspoken/">
-<meta property="og:title" content="Plainspoken — Dictation and meeting notes for Windows">
-<meta property="og:description" content="Hold Ctrl + Alt, speak, release. Free and open source. Local by default.">
+<meta property="og:title" content="Plainspoken — Dictation and meeting notes for Windows, macOS and Linux">
+<meta property="og:description" content="Turn speech into text on your computer. Free and open source. Local by default.">
 <meta property="og:image" content="https://franciscoabad-founder.github.io/plainspoken/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="mark.svg">
@@ -18,7 +18,7 @@
 <header>
   <a class="brand" href="./"><img width="36" height="36" alt="" src="mark.svg">Plainspoken</a>
   <nav>
-    <a href="#setup"><span>Install</span><span lang="es">Instalar</span></a>
+    <a href="#setup"><span>Downloads</span><span lang="es">Descargas</span></a>
     <a href="#faq"><span>FAQ</span><span lang="es">Preguntas</span></a>
     <a href="https://github.com/franciscoabad-founder/plainspoken">GitHub ↗</a>
     <a id="language" href="?lang=es" lang="es">ES</a>
@@ -27,10 +27,10 @@
 <main>
 <section class="hero">
   <div>
-    <div class="label"><i></i><span>Open source for Windows</span><span lang="es">Código abierto para Windows</span></div>
+    <div class="label"><i></i><span>Open source · Windows, macOS, Linux</span><span lang="es">Código abierto · Windows, macOS, Linux</span></div>
     <h1><span>Speak your mind.<br><em>Skip the typing.</em></span><span lang="es">Tú habla.<br><em>Deja el teclado.</em></span></h1>
-    <p><span>Hold <kbd>Ctrl</kbd> + <kbd>Alt</kbd> and talk. Release to paste your words into the app you’re using. Capture meeting notes in English, Spanish, or both.</span><span lang="es">Mantén <kbd>Ctrl</kbd> + <kbd>Alt</kbd> y habla. Suelta para pegar el texto donde estés escribiendo. También puedes tomar notas de reuniones en español e inglés.</span></p>
-    <a class="cta" href="#setup"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z"/></svg><span>Install on Windows</span><span lang="es">Instalar en Windows</span> ↓</a>
+    <p><span>Dictate in English or Spanish, follow a meeting transcript and turn conversations into notes. Your audio stays on your computer by default.</span><span lang="es">Dicta en español o inglés, sigue una reunión en vivo y convierte conversaciones en notas. Por defecto, tu audio se queda en tu equipo.</span></p>
+    <a class="cta" href="#setup"><span>Download Plainspoken</span><span lang="es">Descargar Plainspoken</span> ↓</a>
     <small><span>Free · Local by default · No account</span><span lang="es">Gratis · Local por defecto · Sin cuenta</span></small>
   </div>
   <div class="demo">
@@ -54,19 +54,47 @@
   </div>
 </section>
 <section id="setup">
+  <div class="label">Plainspoken · 0.1.0</div>
+  <h2><span>Choose your download</span><span lang="es">Elige tu descarga</span></h2>
+  <div class="downloads">
+    <article id="download-windows" data-system="windows">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path stroke="none" fill="currentColor" d="M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z"/></svg>
+      <h3>Windows</h3>
+      <div class="arch">10 / 11 · x64</div>
+      <p><span>Extract the ZIP. Double-click <code>Install Plainspoken.cmd</code> to install Python and the app.</span><span lang="es">Extrae el ZIP y haz doble clic en <code>Install Plainspoken.cmd</code> para instalar Python y la aplicación.</span></p>
+      <a class="get" href="https://github.com/franciscoabad-founder/plainspoken/releases/download/desktop-0.1.0/plainspoken.zip"><span>Download</span><span lang="es">Descargar</span> ZIP ↓<b class="sr"> Windows 10 / 11 · x64</b></a>
+    </article>
+    <article id="download-intel" data-system="intel">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="20" height="15" rx="3"/><path d="M8 22h8m-4-4v4M7 8v1m10-1v1m-8 4q3 2 6 0"/></svg>
+      <h3>macOS</h3>
+      <div class="arch">15+ · Intel</div>
+      <p><span>For Intel Macs. Extract and open <code>Plainspoken.command</code>. Keep Terminal open.</span><span lang="es">Para Mac con procesador Intel. Descomprime y abre <code>Plainspoken.command</code>. Deja Terminal abierto.</span></p>
+      <a class="get" href="https://github.com/franciscoabad-founder/plainspoken/releases/download/desktop-0.1.0/Plainspoken-macOS-x86_64.tar.gz"><span>Download</span><span lang="es">Descargar</span> TAR.GZ ↓<b class="sr"> macOS 15+ · Intel</b></a>
+    </article>
+    <article id="download-linux" data-system="linux">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="m6 8 4 4-4 4m7 0h5"/></svg>
+      <h3>Linux</h3>
+      <div class="arch">x86_64 · Ubuntu</div>
+      <p><span>Extract and run <code>./Plainspoken.command</code> in that folder. On Wayland, dictate in the browser.</span><span lang="es">Descomprime y ejecuta <code>./Plainspoken.command</code> en esa carpeta. En Wayland, dicta en el navegador.</span></p>
+      <a class="get" href="https://github.com/franciscoabad-founder/plainspoken/releases/download/desktop-0.1.0/Plainspoken-Linux-x86_64.tar.gz"><span>Download</span><span lang="es">Descargar</span> TAR.GZ ↓<b class="sr"> Linux x86_64 · Ubuntu</b></a>
+    </article>
+  </div>
+  <p class="mac-note"><span>This Mac build is for Intel only. Check the processor in the Apple menu → About This Mac. Apple Silicon testing is pending.</span><span lang="es">La descarga para Mac es solo para Intel. Comprueba el procesador en el menú Apple → Acerca de esta Mac. La prueba de Apple Silicon sigue pendiente.</span> <span>Mac builds are unsigned. If macOS blocks the app, keep your security settings enabled.</span><span lang="es">La aplicación para Mac no está firmada. Si macOS la bloquea, mantén activas las protecciones.</span></p>
+  <div class="resources">
+    <a href="https://github.com/franciscoabad-founder/plainspoken/releases/tag/desktop-0.1.0"><span>Release notes</span><span lang="es">Notas de la versión</span> ↗</a>
+    <a href="https://github.com/franciscoabad-founder/plainspoken/releases/download/desktop-0.1.0/SHA256SUMS.txt">SHA-256 ↓</a>
+    <a href="https://github.com/franciscoabad-founder/plainspoken/blob/main/DESKTOP.md"><span>Installation guide</span><span lang="es">Guía de instalación</span> ↗</a>
+  </div>
+</section>
+<section id="first">
   <div>
-    <div class="label">Windows 10 / 11 · x64</div>
     <h2><span>Your first dictation</span><span lang="es">Tu primer dictado</span></h2>
-    <p><span>You’ll need a microphone and internet for setup. The installer manages Python and starts Plainspoken with Windows.</span><span lang="es">Necesitas micrófono e internet para la instalación. El instalador configura Python y hace que Plainspoken arranque con Windows.</span></p>
-    <a href="https://github.com/franciscoabad-founder/plainspoken/blob/main/install.ps1"><span>Review the installer on GitHub ↗</span><span lang="es">Revisar el instalador en GitHub ↗</span></a>
+    <p><span>You need a microphone and internet for the first model download (about 150 MB). The interface is mainly in Spanish.</span><span lang="es">Necesitas micrófono e internet para descargar el primer modelo (unos 150 MB).</span></p>
   </div>
   <ol>
-    <li><span>Open PowerShell and run this command.</span><span lang="es">Abre PowerShell y ejecuta este comando.</span>
-      <div class="command"><code>irm https://raw.githubusercontent.com/franciscoabad-founder/plainspoken/main/install.ps1 | iex</code>
-      <button id="copy"><span>Copy</span><span lang="es">Copiar</span></button></div><small role="status"></small>
-    </li>
-    <li><span>Let Whisper download its model (about 1.5 GB). In Settings, check your microphone and language. Spanish is the default.</span><span lang="es">Espera a que Whisper descargue el modelo (unos 1,5 GB). Revisa el micrófono y el idioma en Ajustes. El idioma inicial es español.</span></li>
-    <li><span>Open Notepad. Hold Ctrl + Alt, say a sentence and release. Check the text before sending it.</span><span lang="es">Abre el Bloc de notas. Mantén Ctrl + Alt, dicta una frase y suelta las teclas. Revisa el texto antes de enviarlo.</span></li>
+    <li><span>Open Plainspoken and select English or Español. On Mac and Linux, the app opens in your browser.</span><span lang="es">Abre Plainspoken y elige español o inglés. En Mac y Linux se abre en tu navegador.</span></li>
+    <li><span>Press <strong>Dictar</strong>, allow microphone access and speak. Press <strong>Terminar</strong> to see your text.</span><span lang="es">Pulsa <strong>Dictar</strong>, permite el acceso al micrófono y habla. Pulsa <strong>Terminar</strong> para ver el texto.</span></li>
+    <li><span>Review the text, then click <strong>Copiar texto</strong>. On Windows you can also hold Ctrl + Alt in a text editor and release to paste.</span><span lang="es">Revisa el resultado y pulsa <strong>Copiar texto</strong>. En Windows también puedes mantener Ctrl + Alt en un editor y soltar para pegar.</span></li>
   </ol>
 </section>
 <section id="faq">
@@ -77,10 +105,10 @@
     <details><summary><span>Do I need an API key?</span><span lang="es">¿Necesito una clave de API?</span></summary>
     <p><span>Local dictation is free. For local cleanup, summaries and interviews, install Ollama separately and run <code>ollama pull gemma3:4b</code>. Optional cloud providers require your own credentials and may charge for usage.</span><span lang="es">El dictado local es gratis. Para limpiar texto, resumir y hacer entrevistas en local, instala Ollama por separado y ejecuta <code>ollama pull gemma3:4b</code>. Los proveedores en la nube requieren tus credenciales y pueden cobrar por uso.</span></p></details>
     <details><summary><span>How do meetings and interviews work?</span><span lang="es">¿Cómo funcionan las reuniones y entrevistas?</span></summary>
-    <p><span>With everyone’s permission, record your mic and system audio. Follow the live transcript and add notes to guide the summary. In an interview, answer questions about your work to generate notes and a process map.</span><span lang="es">Con permiso de los participantes, graba tu micrófono y el audio del sistema. Sigue la transcripción en vivo y añade notas para guiar el resumen. En una entrevista, responde preguntas sobre tu trabajo para generar notas y un mapa del proceso.</span></p>
+    <p><span>With everyone’s permission, record your microphone. Windows can also capture system audio. Follow the live transcript and add notes to guide the summary. In an interview, answer questions about your work to generate notes and a process map.</span><span lang="es">Con permiso de los participantes, graba el micrófono. Windows también permite capturar el audio del sistema. Sigue la transcripción en vivo y añade notas para guiar el resumen. En una entrevista, responde preguntas sobre tu trabajo para generar notas y un mapa del proceso.</span></p>
     <a href="https://github.com/franciscoabad-founder/plainspoken/blob/main/INTERVIEWS.md"><span>Interview guide ↗</span><span lang="es">Guía de entrevistas ↗</span></a></details>
     <details><summary><span>What if setup fails?</span><span lang="es">¿Qué hago si falla la instalación?</span></summary>
-    <p><span>Report the step that failed, your Windows version and the error message. Remove personal data and keys first.</span><span lang="es">Indica qué paso falló, tu versión de Windows y el mensaje de error. Quita los datos personales y las claves antes de compartirlo.</span></p>
+    <p><span>Report the step that failed, your operating system and version and the error message. Remove personal data and keys first.</span><span lang="es">Indica qué paso falló, tu sistema operativo y su versión y el mensaje de error. Quita los datos personales y las claves antes de compartirlo.</span></p>
     <a href="https://github.com/franciscoabad-founder/plainspoken/issues"><span>GitHub issues ↗</span><span lang="es">Reportar un problema ↗</span></a></details>
   </div>
 </section>
