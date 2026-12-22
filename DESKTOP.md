@@ -6,9 +6,9 @@ These packages run locally. No API key is needed for dictation. The first local 
 
 Extract the ZIP, open **Install Plainspoken.cmd** and wait for the app to open. The installer manages Python 3.12 for your user and adds a Start menu shortcut. It also starts the app at login. To opt out, run the installer with `-NoAutostart`. Quit from the tray before updating or uninstalling.
 
-## macOS 15+ on Apple Silicon
+## macOS 15+ on Apple Silicon or Intel
 
-Extract the archive to a writable folder. Open **Plainspoken.command**. This is an unsigned preview. If macOS blocks it, do not disable system protections. Keep the terminal open. The interface opens in your default browser. Allow microphone access when you press **Dictar**. The optional global shortcut also needs microphone, Accessibility and Input Monitoring permissions for the launching app. Use Control + Option, not Command.
+Choose arm64 for Apple Silicon or x86_64 for Intel. Extract the archive to a writable folder. Open **Plainspoken.command**. This is an unsigned preview. If macOS blocks it, do not disable system protections. Keep the terminal open. The interface opens in your default browser. Allow microphone access when you press **Dictar**. The optional global shortcut also needs microphone, Accessibility and Input Monitoring permissions for the launching app. Use Control + Option, not Command.
 
 ## Linux x86-64
 

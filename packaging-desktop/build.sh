@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case "$(uname -s)" in
-  Darwin) name=Plainspoken-macOS-arm64 ;;
+  Darwin) name=Plainspoken-macOS-$(uname -m) ;;
   Linux) name=Plainspoken-Linux-x86_64 ;;
   *) exit 2 ;;
 esac

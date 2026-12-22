@@ -3,6 +3,12 @@ on:
   push:
     branches: [codex/desktop-platforms]
   workflow_dispatch:
+    inputs:
+      mac_runner:
+        description: Mac architecture to build
+        type: choice
+        options: [macos-26, macos-15-intel]
+        default: macos-26
 permissions:
   contents: read
 jobs:
@@ -10,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-26, ubuntu-24.04]
+        os: [windows-latest, "${{ inputs.mac_runner || 'macos-15-intel' }}", ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 24
     env:

@@ -1,5 +1,7 @@
 @echo off
 setlocal
+rem Let Windows PowerShell discover its own modules when launched from PowerShell 7.
+set "PSModulePath="
 title Plainspoken
 echo Installing Plainspoken for this Windows user...
 echo Keep this window open while Python and audio packages download.
