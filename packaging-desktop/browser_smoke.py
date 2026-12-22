@@ -37,12 +37,34 @@ try:
             "--mute-audio", "--use-fake-device-for-media-stream",
             f"--use-file-for-fake-audio-capture={fixture}",
         ])
-        page = browser.new_page(permissions=["microphone"])
+        page = browser.new_page(permissions=[])
+        page.on("pageerror", lambda error: print("Browser error", error))
+        page.route("**/fixture.wav", lambda route: route.fulfill(
+            path=fixture, content_type="audio/wav"))
+        # Hosted Windows images have no physical audio endpoint. Feed the WAV
+        # into an isolated Web Audio stream, never the speakers or system mic.
+        page.add_init_script("""
+            const NativeContext = window.AudioContext;
+            window.AudioContext = class extends NativeContext {
+                constructor() { super({sinkId: {type: 'none'}}); }
+            };
+            navigator.mediaDevices.getUserMedia = async () => {
+                const ctx = new AudioContext();
+                await ctx.resume();
+                const source = ctx.createBufferSource();
+                const wav = await (await fetch('/fixture.wav')).arrayBuffer();
+                source.buffer = await ctx.decodeAudioData(wav);
+                const virtualMic = ctx.createMediaStreamDestination();
+                source.connect(virtualMic);
+                source.start(ctx.currentTime + 0.15);
+                return virtualMic.stream;
+            };
+        """)
         page.goto(url, wait_until="networkidle")
         page.select_option("#language", "en")
         page.click("#record")
         page.wait_for_selector('#record[aria-pressed="true"]', timeout=8000)
-        page.wait_for_timeout(4900)  # full duration of the fixture
+        page.wait_for_timeout(5350)  # full duration of the fixture
         page.click("#record")
         page.wait_for_selector("#record:enabled", timeout=90000)
         text = page.input_value("#output").lower()
